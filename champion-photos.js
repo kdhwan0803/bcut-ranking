@@ -4,6 +4,7 @@
   'use strict';
   const selections={
   "heroImgById": {
+    "2491": "champion-ria-2491-weekly.jpg",
     "2452": "champion-yeha-2452-weekly.jpg",
     "2457": "champion-chaeryeong-2457-weekly.jpg",
     "2445": "https://i.ibb.co/4gwGv3dG/2445-C-20261020161326-14-opt.webp",
@@ -36,6 +37,7 @@
     "2026-05": "champion-1712-monthly.jpg"
   },
   "heroPositionById": {
+    "2491": "center top",
     "2452": "center top",
     "2457": "left center",
     "2445": "center top",
@@ -59,6 +61,7 @@
     "2267": "center 18%"
   },
   "heroScaleById": {
+    "2491": 1,
     "2452": 1,
     "2457": 1,
     "2445": 1,
@@ -81,6 +84,7 @@
     "2226": 1
   },
   "heroOriginById": {
+    "2491": "center top",
     "2452": "center top",
     "2457": "left center",
     "2445": "center top",

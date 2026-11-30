@@ -1686,6 +1686,41 @@ html[data-theme="light"] .work-dialog .work-intensity-pilot{--intensity-1:#64748
       <h1 style="font-size:23px;font-weight:900;letter-spacing:-.6px">{{ pageTitle }}</h1>
     </div>
 
+    <sc-if value="{{ sectionVisible.paidPickShow }}" hint-placeholder-val="{{ false }}">
+<section id="paid-picks" class="paid-picks" aria-labelledby="paid-picks-title" style="display:{{ paidPickShow }}">
+      <div class="paid-picks-head"><div>
+        <h2 id="paid-picks-title">{{ paidPickTitle }}</h2>
+        <p class="paid-picks-intro">최근 화보 3편 + 90일 이전 화보 3편 · 매일 0시·12시 교체 (한국 시간)</p><button type="button" class="paid-picks-refresh" onClick="{{ paidPickRefresh }}">다른 6편 보기 ↻</button><span class="paid-picks-turn" aria-live="polite">{{ paidPickTurn }}</span>
+      </div></div>
+      <div class="paid-picks-groups">
+        <sc-for list="{{ paidPickGroups }}" as="g" hint-placeholder-count="0">
+          <div class="paid-picks-group"><h3>{{ g.title }}</h3>
+            <div class="paid-picks-grid">
+              <sc-for list="{{ g.items }}" as="p" hint-placeholder-count="0">
+                <article class="paid-pick" data-work-id="{{ p.id }}" data-bcut-context="{{ p.measureContext }}">
+                  <div class="paid-pick-group-label">{{ p.groupTitle }}</div>
+                  <button type="button" class="paid-pick-poster" onClick="{{ p.open }}" aria-label="{{ p.infoLabel }}">
+                    <img loading="{{ p.loading }}" fetchpriority="{{ p.fetchPriority }}" decoding="async" src="{{ p.img }}" alt="" style="filter:{{ p.blur }}">
+                  </button>
+                  <div class="paid-pick-model">{{ p.model }}</div>
+                  <h4 class="paid-pick-title" title="{{ p.title }}">{{ p.title }}</h4>
+                  <div class="paid-pick-format">{{ p.format }}</div>
+                  <div class="paid-pick-intensity" style="display:{{ p.intensityShow }}" role="img" aria-label="{{ p.intensityLabel }}">
+                    <span aria-hidden="true">수위</span>
+                    <span class="paid-pick-meter" aria-hidden="true"><sc-for list="{{ p.intensityBars }}" as="bar" hint-placeholder-count="0"><span data-filled="{{ bar.filled }}"></span></sc-for></span>
+                    <span class="paid-pick-level" aria-hidden="true">{{ p.intensityText }}</span>
+                  </div>
+                  <div class="paid-pick-price" style="display:{{ p.priceShow }}">{{ p.price }}</div>
+                  <a class="paid-pick-link" href="{{ p.url }}" target="_blank" rel="noopener" aria-label="{{ p.linkLabel }}" onClick="{{ p.outbound }}">작품 보러 가기</a>
+                </article>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+</sc-if>
+
     <sc-if value="{{ sectionVisible.firstCornerBarShow }}" hint-placeholder-val="{{ false }}">
       <div id="first-corner-entry" class="first-corner-entry" style="display:{{ firstCornerBarShow }}"><span>이번에는 <strong>{{ firstCornerLabel }}</strong>부터</span><a href="#ranking" onClick="{{ firstCornerGoRanking }}">주간 랭킹 바로 보기 ↓</a><button type="button" class="first-corner-refresh" onClick="{{ firstCornerRefresh }}" aria-label="추천 화보 새로 고르기" aria-controls="first-corner">다른 화보 보기</button></div>
     </sc-if>
@@ -1845,41 +1880,6 @@ html[data-theme="light"] .work-dialog .work-intensity-pilot{--intensity-1:#64748
         <span style="flex:0 0 auto;font-size:12px;font-weight:800;color:var(--acc);white-space:nowrap">보러가기 →</span>
       </a>
      </div>
-    </section>
-</sc-if>
-
-    <sc-if value="{{ sectionVisible.paidPickShow }}" hint-placeholder-val="{{ false }}">
-<section id="paid-picks" class="paid-picks" aria-labelledby="paid-picks-title" style="display:{{ paidPickShow }}">
-      <div class="paid-picks-head"><div>
-        <h2 id="paid-picks-title">{{ paidPickTitle }}</h2>
-        <p class="paid-picks-intro">최근 화보 3편 + 90일 이전 화보 3편 · 매일 0시·12시 교체 (한국 시간)</p><button type="button" class="paid-picks-refresh" onClick="{{ paidPickRefresh }}">다른 6편 보기 ↻</button><span class="paid-picks-turn" aria-live="polite">{{ paidPickTurn }}</span>
-      </div></div>
-      <div class="paid-picks-groups">
-        <sc-for list="{{ paidPickGroups }}" as="g" hint-placeholder-count="0">
-          <div class="paid-picks-group"><h3>{{ g.title }}</h3>
-            <div class="paid-picks-grid">
-              <sc-for list="{{ g.items }}" as="p" hint-placeholder-count="0">
-                <article class="paid-pick" data-work-id="{{ p.id }}" data-bcut-context="{{ p.measureContext }}">
-                  <div class="paid-pick-group-label">{{ p.groupTitle }}</div>
-                  <button type="button" class="paid-pick-poster" onClick="{{ p.open }}" aria-label="{{ p.infoLabel }}">
-                    <img loading="{{ p.loading }}" fetchpriority="{{ p.fetchPriority }}" decoding="async" src="{{ p.img }}" alt="" style="filter:{{ p.blur }}">
-                  </button>
-                  <div class="paid-pick-model">{{ p.model }}</div>
-                  <h4 class="paid-pick-title" title="{{ p.title }}">{{ p.title }}</h4>
-                  <div class="paid-pick-format">{{ p.format }}</div>
-                  <div class="paid-pick-intensity" style="display:{{ p.intensityShow }}" role="img" aria-label="{{ p.intensityLabel }}">
-                    <span aria-hidden="true">수위</span>
-                    <span class="paid-pick-meter" aria-hidden="true"><sc-for list="{{ p.intensityBars }}" as="bar" hint-placeholder-count="0"><span data-filled="{{ bar.filled }}"></span></sc-for></span>
-                    <span class="paid-pick-level" aria-hidden="true">{{ p.intensityText }}</span>
-                  </div>
-                  <div class="paid-pick-price" style="display:{{ p.priceShow }}">{{ p.price }}</div>
-                  <a class="paid-pick-link" href="{{ p.url }}" target="_blank" rel="noopener" aria-label="{{ p.linkLabel }}" onClick="{{ p.outbound }}">작품 보러 가기</a>
-                </article>
-              </sc-for>
-            </div>
-          </div>
-        </sc-for>
-      </div>
     </section>
 </sc-if>
 

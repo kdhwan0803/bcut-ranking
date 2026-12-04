@@ -1,6 +1,6 @@
 /* MAXIM B컷 · 함께 산 화보 / 함께 보면 좋은 화보 임베드 (외부 로더용) · ROT-FINAL-8: recs.json(동시구매) 있으면 '함께 산 화보'로 표시 · ROT-FINAL-9: data.json에 없는 화보(공개 전)에서도 최근작으로 채움 · ROT-FINAL-10: MORE 섹션이 없는 화보에서 블록이 상단으로 튀던 문제 수정(로더 스니펫 위치에 삽입) */
 (function(){
-  window.__bcutVer='ROT-FINAL-12-PAIR-COMING-1-IMGURL-1-COMPACT-1-SET-1';
+  window.__bcutVer='ROT-FINAL-12-PAIR-COMING-1-IMGURL-1-COMPACT-1-SET-1-MODEL-1-BACK-1';
   if(document.getElementById('bcut-recs')) return;
   var COUNT=4, BASE='https://bcutrank.com', SITE='https://bcut.maximkorea.net/work/';
   function imageUrl(src){
@@ -235,6 +235,69 @@
     target.parentNode.insertBefore(section,target.id==='bcut-paired-version'?target.nextSibling:target);
   }
 
+
+  // MODEL-1: '이 모델의 다른 화보' — 팬층이 매출을 만든다. 같은 모델의 공개된 다른 작품(세트·PHOTO/VIDEO 짝 제외) 최대 4편.
+  // BACK-1: 다시 온 방문자에게 '지난번 본 모델의 신작'. 기록은 이 브라우저 localStorage에만(서버 전송 없음).
+  var SEEN_KEY='bcutSeenModels.v1';
+  function modelsOf(w){return (w&&Array.isArray(w.models))?w.models.filter(Boolean):[];}
+  function rankScore(weeks,k){var s=0,ws=(weeks||[]).slice(-4);for(var i=0;i<ws.length;i++){var r=(ws[i]&&ws[i].ranking||[]).map(String).indexOf(String(k));if(r>=0&&r<20)s+=(20-r)*(i+1);}return s;}
+  function cardHtml(k,w,badge){return '<a class="bctg-c" href="'+SITE+k+'" data-to="'+k+'">'+
+    '<span class="bctg-img" style="background-image:url(\''+esc(recommendationImage(w))+'\')"></span>'+
+    (badge?'<span class="bctg-b">'+esc(badge)+'</span>':'')+'<span class="bctg-i"><span class="bctg-m">'+esc(modelOf(w))+'</span><span class="bctg-t">'+esc(clean(w.title))+'</span></span></a>';}
+  function excludedNearby(W){var ex={};ex[String(id)]=1;try{var s=setWorks(W,id);if(s)s.items.forEach(function(it){ex[it.id]=1;});}catch(e){}try{var p=pairedWork(W,id);if(p)ex[p.id]=1;}catch(e){}return ex;}
+  function addModelMore(W,weeks){
+    if(document.getElementById('bcut-model-more')) return [];
+    var cur=W[id], ms=modelsOf(cur); if(!ms.length) return [];
+    var model=ms[0], ex=excludedNearby(W), latest=(weeks||[]).slice(-1)[0], lr=(latest&&latest.ranking||[]).map(String);
+    var list=Object.keys(W).filter(function(k){var w=W[k];return !ex[k]&&w&&pub(w)&&modelsOf(w).indexOf(model)>=0;});
+    if(!list.length) return [];
+    list.sort(function(a,b){return rankScore(weeks,b)-rankScore(weeks,a)||String(W[b].pub).localeCompare(String(W[a].pub))||(Number(b)-Number(a));});
+    var show=list.slice(0,4);
+    var cards=show.map(function(k){var w=W[k],r=lr.indexOf(String(k)),badge=r>=0&&r<10?('이번 주 '+(r+1)+'위'):(rankScore(weeks,k)>0?'인기':(String(w.pub)>=new Date(Date.now()+324e5-14*864e5).toISOString().slice(0,10)?'신작':(w.buy==='구독'?'구독 감상':'')));return cardHtml(k,w,badge);}).join('');
+    var section=document.createElement('section');section.id='bcut-model-more';section.className='bctg';
+    section.setAttribute('aria-label',model+'의 다른 화보');
+    section.innerHTML='<div class="bctg-h"><div><span class="bctg-eye">MORE OF '+esc(model.toUpperCase())+'</span><span class="bctg-ti"><b>'+esc(model)+'</b>의 다른 화보</span></div>'+
+      '<span class="bctg-su">'+(list.length>4?esc(model)+' 화보 '+list.length+'편 중 인기순':'인기순')+'</span></div><div class="bctg-g">'+cards+'</div>';
+    section.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.bctg-c');if(!t)return;try{gtag('event','model_more_click',{from_id:String(id),to_id:t.getAttribute('data-to'),model:model});}catch(x){}});
+    var rb=document.getElementById('bcut-rankbanner'); var target=rb||box;
+    if(target&&target.parentNode) target.parentNode.insertBefore(section,target);
+    return show;
+  }
+  function readSeen(){try{var o=JSON.parse(localStorage.getItem(SEEN_KEY)||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}}
+  function writeSeen(o){try{var ks=Object.keys(o).sort(function(a,b){return (o[b].d||'').localeCompare(o[a].d||'');});var n={};ks.slice(0,30).forEach(function(k){n[k]=o[k];});localStorage.setItem(SEEN_KEY,JSON.stringify(n));}catch(e){}}
+  function addWelcomeBack(W){
+    var cur=W[id], curMs=modelsOf(cur), seen=readSeen(), now=new Date(Date.now()+324e5).toISOString().slice(0,16).replace('T',' ');
+    var shownIds=[];
+    try{
+      if(!document.getElementById('bcut-welcome-back')){
+        var cands=[];
+        Object.keys(seen).forEach(function(m){
+          if(curMs.indexOf(m)>=0) return;
+          var since=String(seen[m].d||'').slice(0,10), viewed=seen[m].ids||[]; if(!since) return;
+          Object.keys(W).forEach(function(k){var w=W[k];if(String(k)===String(id)||!w||!pub(w)||modelsOf(w).indexOf(m)<0)return;
+            if(String(w.pub)>since&&viewed.indexOf(String(k))<0) cands.push({k:k,m:m,p:String(w.pub)});});
+        });
+        var used={};cands=cands.filter(function(c){if(used[c.k])return false;used[c.k]=1;return true;}).sort(function(a,b){return b.p.localeCompare(a.p)||(Number(b.k)-Number(a.k));});
+        if(cands.length){
+          var show=cands.slice(0,4); shownIds=show.map(function(c){return c.k;});
+          var mset={};show.forEach(function(c){mset[c.m]=1;});var mnames=Object.keys(mset);
+          var title=mnames.length===1?'<b>'+esc(mnames[0])+'</b>의 새 화보가 나왔어요':'지난번 본 <b>'+esc(mnames.slice(0,2).join('·'))+(mnames.length>2?' 외':'')+'</b>의 새 화보';
+          var section=document.createElement('section');section.id='bcut-welcome-back';section.className='bctg';
+          section.setAttribute('aria-label','지난번 본 모델의 새 화보');
+          section.innerHTML='<div class="bctg-h"><div><span class="bctg-eye">WELCOME BACK · 지난 방문 이후 공개</span><span class="bctg-ti">'+title+'</span></div>'+
+            '<span class="bctg-su">이 브라우저에서 본 모델 기준</span></div><div class="bctg-g">'+show.map(function(c){var w=W[c.k];var d=String(w.pub).split('-');return cardHtml(c.k,w,Number(d[1])+'.'+Number(d[2])+' 공개');}).join('')+'</div>';
+          section.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.bctg-c');if(!t)return;try{gtag('event','welcome_back_click',{from_id:String(id),to_id:t.getAttribute('data-to')});}catch(x){}});
+          var first=document.getElementById('bcut-paired-version')||document.getElementById('bcut-series-set')||document.getElementById('bcut-model-more')||document.getElementById('bcut-rankbanner')||box;
+          if(first&&first.parentNode) first.parentNode.insertBefore(section,first);
+          try{gtag('event','welcome_back_view',{from_id:String(id),count:show.length});}catch(x){}
+        }
+      }
+    }catch(x){}
+    curMs.forEach(function(m){var o=seen[m]||{ids:[]};o.d=now;o.ids=(o.ids||[]).filter(function(v){return v!==String(id);});o.ids.unshift(String(id));o.ids=o.ids.slice(0,40);seen[m]=o;});
+    if(curMs.length) writeSeen(seen);
+    return shownIds;
+  }
+
   // Native shelves are identified only by their exact title plus adjacent slider structure.
   // Their duplicate cards remain hidden even when a shelf is expanded.
   function compactNativeShelves(recIds,defaultOpen){
@@ -325,6 +388,9 @@
     // Independent from recommendation results; no pair means no additional UI.
     try{addPairedVersion(W);}catch(x){}
     try{addSeriesSet(W);}catch(x){}
+    var MODEL_IDS=[],BACK_IDS=[];
+    try{MODEL_IDS=addModelMore(W,(a[1]&&a[1].weeks)||[]);}catch(x){}
+    try{BACK_IDS=addWelcomeBack(W);}catch(x){}
     // 이번 주 랭킹 순위 뱃지 — 화보명 아래 (순위권 TOP10 화보만, 자동)
     try{
       if(!document.getElementById('bcut-rankbadge')){
@@ -405,7 +471,7 @@
       '<span class="bctg-ti">'+_ttl+'</span></div>'+
       '<span class="bctg-su">'+_sub+'</span></div>'+
       '<div class="bctg-g">'+cards+'</div>';
-    watchNativeShelves(ids,String(cur.pub||'').slice(0,7)==='2026-11');
+    watchNativeShelves(ids.concat(MODEL_IDS||[]),String(cur.pub||'').slice(0,7)==='2026-11');
     box.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.bctg-c'); if(!t)return;
       try{gtag('event','together_click',{from_id:id,to_id:t.getAttribute('data-to'),kind:bought?'bought':'similar'});}catch(x){}});
     // November 2026 only: keep all other release months unchanged.

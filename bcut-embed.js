@@ -1,6 +1,6 @@
 /* MAXIM B컷 · 함께 산 화보 / 함께 보면 좋은 화보 임베드 (외부 로더용) · ROT-FINAL-8: recs.json(동시구매) 있으면 '함께 산 화보'로 표시 · ROT-FINAL-9: data.json에 없는 화보(공개 전)에서도 최근작으로 채움 · ROT-FINAL-10: MORE 섹션이 없는 화보에서 블록이 상단으로 튀던 문제 수정(로더 스니펫 위치에 삽입) */
 (function(){
-  window.__bcutVer='ROT-FINAL-12-PAIR-COMING-1-IMGURL-1-COMPACT-1-SET-1-MODEL-1-BACK-1';
+  window.__bcutVer='ROT-FINAL-12-PAIR-COMING-1-IMGURL-1-COMPACT-1-SET-1-NATIVEMODEL-OPEN-1-BACK-1';
   if(document.getElementById('bcut-recs')) return;
   var COUNT=4, BASE='https://bcutrank.com', SITE='https://bcut.maximkorea.net/work/';
   function imageUrl(src){
@@ -307,6 +307,7 @@
       var title=titles[si], text=(title.textContent||'').replace(/\s+/g,' ').trim();
       var kind=/^MORE MODEL\b/i.test(text)?'MODEL':(/^MORE PHOTOGRAPHER\b/i.test(text)?'PHOTOGRAPHER':'');
       var slider=title.nextElementSibling;
+      var open=defaultOpen||kind==='MODEL'; // NATIVEMODEL-OPEN-1: 같은 모델 화보 칸은 항상 펼침
       if(!kind||!slider||!slider.classList.contains('thumb-slider')||!slider.querySelector('.thumb-item')) continue;
       var token=title.getAttribute('data-bcut-native-shelf');
       if(!token){
@@ -320,7 +321,7 @@
         }
         title.setAttribute('data-bcut-native-was-hidden',title.hidden?'1':'0');
         slider.setAttribute('data-bcut-native-was-hidden',slider.hidden?'1':'0');
-        title.hidden=defaultOpen?title.getAttribute('data-bcut-native-was-hidden')==='1':true; slider.hidden=defaultOpen?slider.getAttribute('data-bcut-native-was-hidden')==='1':true;
+        title.hidden=open?title.getAttribute('data-bcut-native-was-hidden')==='1':true; slider.hidden=open?slider.getAttribute('data-bcut-native-was-hidden')==='1':true;
       }
       if(!controls){
         controls=document.createElement('div'); controls.className='bctg-more';
@@ -338,7 +339,7 @@
       if(!controls.querySelector('button[data-bcut-shelf="'+token+'"]')) {
         var button=document.createElement('button'); button.type='button'; button.setAttribute('data-bcut-shelf',token);
         var label=kind==='MODEL'?'같은 모델':'같은 작가';
-        button.setAttribute('data-bcut-kind',label); button.setAttribute('aria-expanded',defaultOpen?'true':'false'); button.textContent=label+(defaultOpen?' 접기':' 더 보기'); controls.appendChild(button);
+        button.setAttribute('data-bcut-kind',label); button.setAttribute('aria-expanded',open?'true':'false'); button.textContent=label+(open?' 접기':' 더 보기'); controls.appendChild(button);
       }
       count++;
     }
@@ -389,7 +390,6 @@
     try{addPairedVersion(W);}catch(x){}
     try{addSeriesSet(W);}catch(x){}
     var MODEL_IDS=[],BACK_IDS=[];
-    try{MODEL_IDS=addModelMore(W,(a[1]&&a[1].weeks)||[]);}catch(x){}
     try{BACK_IDS=addWelcomeBack(W);}catch(x){}
     // 이번 주 랭킹 순위 뱃지 — 화보명 아래 (순위권 TOP10 화보만, 자동)
     try{

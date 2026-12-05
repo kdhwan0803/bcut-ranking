@@ -509,6 +509,31 @@ html{scroll-behavior:smooth}
   background:repeating-linear-gradient(-45deg,#c8102e 0 7px,#f8f4ea 7px 11px,#2b7a50 11px 18px,#f8f4ea 18px 22px)}
 @media (prefers-reduced-motion:reduce){.hero-card,.hero-tx,.hero-cta,.hero-chips{animation:none}.hero-cta::after,.hero-more i,.season-12 .hero-snow,.season-12 .hero-snow::before,.season-12 .hero-snow::after{animation:none}}
 @media(max-height:620px){.hero-tx h2{font-size:23px}.hero-cta{padding:14px}}
+/* 표지 랭킹형 */
+.hero-kick{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.22)}
+.hero-kick span{font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:2px;color:#ffd76a}
+.hero-kick a{font-size:11px;font-weight:700;color:rgba(255,255,255,.8);text-decoration:none}
+.hero-one{display:flex;gap:16px;align-items:center;margin-top:14px;color:#fff;text-decoration:none;cursor:pointer}
+.h1-card{position:relative;flex:0 0 46%;aspect-ratio:3/4;box-shadow:0 22px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.14);transform:rotate(-1.6deg);animation:heroIn .9s cubic-bezier(.2,.9,.3,1.15) both}
+.h1-card .im{width:100%;height:100%;object-fit:cover;display:block;background:rgba(255,255,255,.08)}
+.h1-tx{flex:1;min-width:0;display:flex;flex-direction:column;animation:heroUp .7s .25s both}
+.h1-no{font-family:Georgia,serif;font-style:italic;font-size:62px;line-height:.9;color:#ffd76a}
+.h1-t{font-size:20px;font-weight:900;letter-spacing:-.7px;line-height:1.25;margin-top:8px;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.h1-m{font-size:12px;font-weight:600;color:rgba(255,255,255,.72);margin-top:6px}
+.h1-st{align-self:flex-start;margin-top:10px;font-size:10.5px;font-weight:800;padding:4px 7px;background:#ffd76a;color:#3d2c00}
+.hero-one .hero-tag{top:10px;left:-8px}
+.hero-rest{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;animation:heroUp .7s .5s both}
+.hr{min-width:0;color:#fff;text-decoration:none;cursor:pointer}
+.hr-im{position:relative;display:block;aspect-ratio:3/4;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.hr-im .im{width:100%;height:100%;object-fit:cover;display:block;background:rgba(255,255,255,.08)}
+.hr-im::after{content:"";position:absolute;inset:0 0 55%;background:linear-gradient(rgba(0,0,0,.7),transparent)}
+.hr-no{position:absolute;left:5px;top:3px;z-index:1;font-family:Georgia,serif;font-style:italic;font-size:26px;line-height:1;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.hr-im em{position:absolute;right:4px;top:6px;z-index:1;font-style:normal;font-size:9px;font-weight:800;color:rgba(255,255,255,.85)}
+.hr-im em.up{color:#7fe0a8}.hr-im em.nw{color:#ffd76a}
+.hr-t{display:block;margin-top:5px;font-size:11px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-one+.hero-cta{margin-top:16px}
+@media(max-width:350px){.h1-no{font-size:48px}.h1-t{font-size:17px}.hero-rest{gap:6px}.hr-no{font-size:21px}}
+@media (prefers-reduced-motion:reduce){.h1-card,.h1-tx,.hero-rest{animation:none}}
 </style>
 </head>
 <body>
@@ -1182,41 +1207,58 @@ function renderMonthly(today){
   hubTrack('link_hub_feature_view',{link_position:'monthlySec',link_campaign:'monthly_'+key});
 }
 
-/* 첫 화면 표지: 오늘의 화보를 화면 가득, 바로가기 버튼과 지금 볼 거리(곧 공개, 이번 주 1위, 월간 결산)를 한 화면에. */
+/* 첫 화면 표지: 이번 주 화보 랭킹을 맨 위에. 1위를 크게, 2~5위를 한 줄로, 바로가기 칩(오늘 공개·곧 공개·결산). */
 function renderHero(today,wi){
   const host=$('hero'); if(!host)return;
   const W=D.works||{};
-  // 표지를 크게 띄우는 칸이라 공개용(safe:true) 표지만 씁니다. 아니면 이번 주 1위 표지로, 그것도 아니면 표지 칸을 빼요.
-  const ok=k=>!!(k&&W[k]&&W[k].img&&W[k].safe===true);
-  let id=ok(TODAY_ID)?TODAY_ID:'';
-  const top1=(weekWorks(wi)[0]||{}).id;
-  if(!id&&ok(top1))id=String(top1);
-  if(!id){host.remove();return;}
-  const w=W[id], isNew=w.pub===today, dec=today.slice(5,7)==='12', d=+today.slice(8,10);
-  const label=isNew?'오늘 공개':(id===TODAY_ID?'최근 공개':'이번 주 1위');
-  const t=tidy(baseTitle(w.title))||'오늘의 화보';
+  const top=weekWorks(wi).slice(0,5).filter(r=>W[r.id]);
+  if(!top.length){host.remove();return;}
+  let stats={};
+  try{stats=hubAssign(hubWeekStats({works:W,weeks:(D.weeks||[]).slice(0,wi+1)}),top.map(r=>r.id));}catch(e){}
+  // 크게 띄우는 칸이라 공개용(safe:true) 표지만 씁니다. 아니면 이미지 자리를 비워 둡니다.
+  const pic=(w,cls)=>(w&&w.safe===true&&w.img)?'<img class="'+cls+'" src="'+esc(w.img)+'" alt="" loading="eager">':'<span class="'+cls+' ph"></span>';
+  const ttl=w=>tidy(baseTitle(w.title))||'화보';
+  const mv=r=>{const p=wi>0?workRankAt(r.id,wi-1):0;
+    if(!p)return '<em class="nw">NEW</em>'; const d=p-r.rank;
+    return d>0?'<em class="up">▲'+d+'</em>':(d<0?'<em>▼'+(-d)+'</em>':'<em>―</em>');};
+  const one=top[0], w1=W[one.id], st1=stats[one.id];
+  const dec=today.slice(5,7)==='12', d=+today.slice(8,10);
   const wd='일월화수목금토'[new Date(today+'T00:00:00Z').getUTCDay()];
   const greet=dec?(d<=25?'Merry Christmas':'Happy New Year'):'오늘의 B컷';
+  const wk=(D.weeks||[])[wi]||{};
   const chips=[];
+  const tw=TODAY_ID&&W[TODAY_ID];
+  if(tw&&tw.pub===today&&$('todayPick'))chips.push(['todayPick','🆕 오늘 공개 <b>'+esc(firstModel(tw)||'신작')+'</b>']);
   if(HUB_DDAY&&$('ddaySec'))chips.push(['ddaySec',(dec?'🎄 ':'⏳ ')+esc(HUB_DDAY.name||'신작')+' <b>D-'+HUB_DDAY.n+'</b>']);
-  if(top1&&W[top1]){const m1=firstModel(W[top1]);chips.push(['workSection','👑 1위 <b>'+esc(m1||tidy(baseTitle(W[top1].title)))+'</b>']);}
   if($('monthlySec'))chips.push(['monthlySec','⭐ '+((+today.slice(5,7)+10)%12+1)+'월 결산']);
   else if($('spotSec'))chips.push(['spotSec','✨ 모델 특집']);
-  host.innerHTML='<div class="hero-bg" style="background-image:url(\''+esc(w.img)+'\')"></div><div class="hero-snow"></div>'
+  const bg=(w1.safe===true&&w1.img)?'<div class="hero-bg" style="background-image:url(\''+esc(w1.img)+'\')"></div>':'';
+  host.innerHTML=bg+'<div class="hero-snow"></div>'
     +'<div class="hero-in">'
     + '<div class="hero-top"><span class="hero-logo"></span><span class="hero-date">'+greet+'<b>'+fdate(today)+' '+wd+'</b></span></div>'
-    + '<a class="hero-card"'+gateAttr(id,'hero_'+id)+'><img src="'+esc(w.img)+'" alt="" loading="eager"><span class="hero-tag"><i></i>'+label+'</span></a>'
-    + '<div class="hero-tx">'+((w.models||[]).length&&!(w.models||[]).every(m=>t.includes(m))?'<span class="hero-m">'+esc(w.models.join(', '))+'</span>':'')+'<h2>'+esc(t)+'</h2></div>'
-    + '<a class="hero-cta"'+gateAttr(id,'hero_cta_'+id)+'>지금 바로 보기<span>→</span></a>'
+    + '<div class="hero-kick"><span>WEEKLY RANKING</span><a href="'+utm(CONFIG.rankUrl,'hero_all')+'" target="_blank" rel="noopener">'+esc(wk.label||'이번 주')+' 전체 순위 →</a></div>'
+    + '<a class="hero-one"'+gateAttr(one.id,'hero1_'+one.id)+'>'
+    +   '<span class="h1-card">'+pic(w1,'im')+'<span class="hero-tag"><i></i>이번 주 1위</span></span>'
+    +   '<span class="h1-tx"><span class="h1-no">1</span><span class="h1-t">'+esc(ttl(w1))+'</span>'
+    +     ((w1.models||[]).length?'<span class="h1-m">'+esc(w1.models.join(', '))+'</span>':'')
+    +     (st1&&st1.text?'<span class="h1-st">'+esc(st1.text)+'</span>':'')
+    +   '</span></a>'
+    + '<a class="hero-cta"'+gateAttr(one.id,'hero1_cta_'+one.id)+'>1위 화보 보러 가기<span>→</span></a>'
+    + (top.length>1?'<div class="hero-rest">'+top.slice(1).map(r=>{const w=W[r.id];
+        return '<a class="hr"'+gateAttr(r.id,'hero'+r.rank+'_'+r.id)+'><span class="hr-im">'+pic(w,'im')+'<span class="hr-no">'+r.rank+'</span>'+mv(r)+'</span>'
+          +'<span class="hr-t">'+esc(firstModel(w)||ttl(w))+'</span></a>';}).join('')+'</div>':'')
     + (chips.length?'<div class="hero-chips">'+chips.map(c=>'<a href="#'+c[0]+'" data-chip="'+c[0]+'">'+c[1]+'</a>').join('')+'</div>':'')
-    + '<a class="hero-more" href="#firstPurchaseGuide">더 많은 화보 보기<i>↓</i></a>'
+    + '<a class="hero-more" href="#firstPurchaseGuide">신작·추천 더 보기<i>↓</i></a>'
     +'</div>'+(dec?'<div class="hero-ribbon"></div>':'');
   const lg=document.querySelector('.head .brand-logo img');
   if(lg){const b=document.createElement('div');b.className='brand-logo';b.appendChild(lg.cloneNode(true));host.querySelector('.hero-logo').appendChild(b);}
   host.querySelectorAll('[data-chip]').forEach(a=>a.addEventListener('click',()=>hubTrack('link_hub_nav',{link_position:'hero',link_campaign:'chip_'+a.getAttribute('data-chip')})));
   host.hidden=false; document.body.classList.add('has-hero');
-  const tp=$('todayPick'); if(tp&&(id===TODAY_ID))tp.remove();
-  hubTrack('link_hub_feature_view',{link_position:'hero',work_id:String(id),link_campaign:'hero_'+id});
+  // 랭킹을 표지로 올렸으니 아래쪽 화보 TOP3 칸은 빼고, 바로가기·번호를 맞춥니다.
+  const ws=$('workSection'); if(ws)ws.remove();
+  const nav=document.querySelector('.quick-nav a[href="#workSection"]'); if(nav){nav.href='#hero';nav.textContent='화보 TOP 5';}
+  const n3=document.querySelector('#modelSection .section-num'); if(n3)n3.textContent='02';
+  hubTrack('link_hub_feature_view',{link_position:'hero',work_id:String(one.id),link_campaign:'hero_rank_'+(wk.label||'')});
 }
 
 async function boot(){

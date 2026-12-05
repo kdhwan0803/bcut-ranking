@@ -1,6 +1,6 @@
 /* MAXIM B컷 · 함께 산 화보 / 함께 보면 좋은 화보 임베드 (외부 로더용) · ROT-FINAL-8: recs.json(동시구매) 있으면 '함께 산 화보'로 표시 · ROT-FINAL-9: data.json에 없는 화보(공개 전)에서도 최근작으로 채움 · ROT-FINAL-10: MORE 섹션이 없는 화보에서 블록이 상단으로 튀던 문제 수정(로더 스니펫 위치에 삽입) */
 (function(){
-  window.__bcutVer='ROT-FINAL-12-PAIR-COMING-1-IMGURL-1-COMPACT-1-SET-1-NATIVEMODEL-OPEN-1-BACK-1';
+  window.__bcutVer='ROT-FINAL-12-PAIR-COMING-1-IMGURL-1-COMPACT-1-SET-1-NATIVEMODEL-OPEN-1-BACK-1-LOOKS-1';
   if(document.getElementById('bcut-recs')) return;
   var COUNT=4, BASE='https://bcutrank.com', SITE='https://bcut.maximkorea.net/work/';
   function imageUrl(src){
@@ -190,13 +190,21 @@
     var label=rest;
     w.models.forEach(function(m){label=label.split(m).join(' ');});
     label=label.replace(/\s{2,}/g,' ').trim()||rest;
+    // LOOKS-1: 표지 B컷처럼 착장을 날짜를 나눠 공개하는 시리즈("LOOK 1/3")는 공개일이 달라도 한 세트로 묶는다.
+    var lk=/\bLOOK\s*(\d{1,2})(?:\s*\/\s*(\d{1,2}))?/i.exec(rest);
+    if(lk) return {tag:mm[1].trim(),label:'LOOK '+lk[1],look:Number(lk[1]),looks:lk[2]?Number(lk[2]):0,key:JSON.stringify(['look',tag,models,pairNorm(w.photo).replace(/\s+/g,'')])};
     return {tag:mm[1].trim(),label:label,key:JSON.stringify([tag,models,pairNorm(w.photo).replace(/\s+/g,''),String(w.pub)])};
   }
   function setWorks(works,currentId){
     var meta=setMeta(works&&works[currentId]);
     if(!meta) return null;
     var group=[];
-    Object.keys(works).forEach(function(k){var p=setMeta(works[k]); if(p&&p.key===meta.key) group.push({id:String(k),work:works[k],label:p.label});});
+    Object.keys(works).forEach(function(k){var p=setMeta(works[k]); if(p&&p.key===meta.key) group.push({id:String(k),work:works[k],label:p.label,look:p.look||0});});
+    if(meta.look){
+      if(group.length<2||group.length>4) return null;
+      group.sort(function(a,b){return a.look-b.look||String(a.work.pub).localeCompare(String(b.work.pub))||Number(a.id)-Number(b.id);});
+      return {tag:meta.tag,items:group,looks:true,total:Math.max(meta.looks||0,group.length)};
+    }
     if(group.length<3||group.length>4) return null;
     var order={costume:1,lingerie:2,bikini:3};
     group.sort(function(a,b){return (order[pairNorm(a.label)]||9)-(order[pairNorm(b.label)]||9)||Number(a.id)-Number(b.id);});
@@ -212,22 +220,30 @@
     var upcoming=String(works[id].pub)>TODAY;
     var cards=set.items.map(function(it,i){
       var now=it.id===String(id), img=recommendationImage(it.work), w=it.work;
-      var sub=w.buy==='구독'?'구독으로도 감상 가능':'코인 화보';
+      var soon=String(w.pub)>TODAY, dp=String(w.pub).split('-');
+      var sub=soon?(Number(dp[1])+'월 '+Number(dp[2])+'일 공개 예정'):(w.buy==='구독'?'구독으로도 감상 가능':'코인 화보');
       var inner=(/^https:\/\//i.test(img)?'<img class="bcst-img" src="'+esc(img)+'" alt="'+esc(model+' '+it.label+' 표지')+'" loading="lazy" decoding="async">':'<span class="bcst-img"></span>')+
-        '<span class="bcst-n">'+(i+1)+' / '+set.items.length+'</span>'+
+        '<span class="bcst-n">'+(i+1)+' / '+(set.total||set.items.length)+'</span>'+
         '<span class="bcst-b"><span><span class="bcst-k">'+esc(it.label)+'</span><span class="bcst-s">'+esc(sub)+'</span></span>'+
-        '<span class="bcst-go">'+(now?'지금 보는 화보':'보러 가기 ›')+'</span></span>';
+        '<span class="bcst-go">'+(now?'지금 보는 화보':(soon?'미리 보기 ›':'보러 가기 ›'))+'</span></span>';
       return now?'<div class="bcst-c is-now" aria-current="page">'+inner+'</div>':
         '<a class="bcst-c" href="'+SITE+it.id+'" data-to="'+it.id+'" aria-label="'+esc(w.title+' 상세페이지로 이동')+'">'+inner+'</a>';
     }).join('');
     var section=document.createElement('section');
     section.id='bcut-series-set';section.className='bcst';
     section.setAttribute('aria-label',model+' '+set.tag+' 세트');
-    section.innerHTML='<div class="bcst-h"><div><span class="bcst-eye">'+esc(set.tag.toUpperCase())+' · '+set.items.length+' CONCEPTS</span>'+
+    var nTot=set.total||set.items.length;
+    section.innerHTML=set.looks?
+      ('<div class="bcst-h"><div><span class="bcst-eye">'+esc(set.tag.toUpperCase())+' · '+nTot+' LOOKS</span>'+
+      '<strong class="bcst-ti"><b>'+esc(model)+'</b>, 착장 '+nTot+'가지</strong></div>'+
+      '<span class="bcst-su">착장별로 순서대로 공개돼요. '+esc(model)+'의 다른 착장도 만나보세요.</span></div>'+
+      '<div class="bcst-g">'+cards+'</div>'+
+      '<div class="bcst-foot">착장별로 각각 별도 작품입니다. 공개 예정 착장은 공개일부터 감상할 수 있어요.</div>'):
+      ('<div class="bcst-h"><div><span class="bcst-eye">'+esc(set.tag.toUpperCase())+' · '+set.items.length+' CONCEPTS</span>'+
       '<strong class="bcst-ti"><b>'+esc(model)+'</b>, 콘셉트 '+set.items.length+'가지</strong></div>'+
       '<span class="bcst-su">'+(upcoming?'같은 날 함께 공개될 ':'같은 날 함께 공개된 ')+esc(model)+'의 다른 콘셉트도 만나보세요.</span></div>'+
       '<div class="bcst-g">'+cards+'</div>'+
-      '<div class="bcst-foot">콘셉트별로 각각 별도 작품입니다. 구매 방식은 작품마다 다를 수 있어요.</div>';
+      '<div class="bcst-foot">콘셉트별로 각각 별도 작품입니다. 구매 방식은 작품마다 다를 수 있어요.</div>');
     section.addEventListener('click',function(e){
       var link=e.target.closest&&e.target.closest('a.bcst-c');if(!link)return;
       try{gtag('event','series_set_click',{from_id:String(id),to_id:link.getAttribute('data-to'),series:set.tag});}catch(x){}

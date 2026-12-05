@@ -374,10 +374,147 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc2);outline-offse
 .guide-checks{list-style:none;display:grid;gap:6px}
 @media(max-width:350px){.first-guide .guide-title{font-size:17px}
   .guide-options>div{grid-template-columns:66px 1fr;gap:10px}}
+
+/* 2026-12: 주기별로 바뀌는 칸 — 매일 추천, 주간 모델 특집, 공개 예정 D-day, 월초 결산.
+   이미지는 data.json의 safe:true(공개용) 표지만 씁니다. */
+.cyc{margin:0 0 36px}
+.cyc .kick{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:11px;font-weight:800;color:var(--acc);padding-bottom:9px;border-bottom:1px solid var(--txt)}
+.cyc .kick span{color:var(--mut);font-family:Arial,sans-serif;font-weight:500;font-size:10.5px;white-space:nowrap}
+.season-12 .cyc .kick{color:#1d7a4c}
+.season-12 .cyc .kick::before{content:"✦";margin-right:6px;color:#c8102e}
+.pick{display:flex;gap:16px;padding:16px 0;text-decoration:none;color:var(--txt);border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
+.pick .im{width:96px;height:128px;flex:0 0 96px;object-fit:cover;background:#e8e4dc;display:block}
+.pick .tx{flex:1;min-width:0}
+.pick .t{display:block;font-size:17px;font-weight:800;line-height:1.35;letter-spacing:-.5px;word-break:keep-all;overflow-wrap:anywhere}
+.pick .m{display:block;font-size:11px;color:var(--mut);margin-top:6px}
+.pick .why{display:inline-block;font-size:10px;font-weight:800;color:var(--acc);margin-top:9px;padding:3px 6px;background:rgba(230,0,18,.08)}
+.pick .go{display:block;margin-top:12px;font-size:11px;text-decoration:underline;text-underline-offset:5px}
+.spot-name{font-size:22px;font-weight:900;letter-spacing:-.8px;margin-top:14px}
+.spot-why{display:inline-block;font-size:10px;font-weight:800;color:var(--acc);margin-top:6px;padding:3px 6px;background:rgba(230,0,18,.08)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 0 4px}
+.duo{grid-template-columns:repeat(2,1fr)}
+.trio a{text-decoration:none;color:var(--txt);cursor:pointer;min-width:0}
+.trio .im{width:100%;aspect-ratio:3/4;object-fit:cover;background:#e8e4dc;display:block}
+.trio .lab{display:block;font-size:10px;font-weight:800;color:var(--acc);margin-top:8px}
+.trio .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;font-weight:700;line-height:1.4;margin-top:5px;word-break:keep-all}
+.trio .s{display:block;font-size:10px;color:var(--mut);margin-top:3px}
+.dday-row{display:flex;gap:14px;align-items:center;padding:16px 0 4px}
+.dday-row .num{font-family:Georgia,serif;font-style:italic;font-size:38px;color:var(--acc);line-height:1;flex:0 0 auto}
+.dday-row .im{width:64px;height:86px;flex:0 0 64px;object-fit:cover;background:#e8e4dc;display:block}
+.dday-row .tx{flex:1;min-width:0}
+.dday-row .t{display:block;font-size:15px;font-weight:800;line-height:1.35;letter-spacing:-.4px;word-break:keep-all}
+.dday-row .m{display:block;font-size:11px;color:var(--mut);margin-top:5px}
+.dday .cta{display:block;text-align:center;margin-top:14px;padding:13px;border:1px solid var(--txt);font-size:12px;font-weight:800;color:var(--txt);text-decoration:none}
+.dday .cta:hover{background:var(--txt);color:var(--bg)}
+span.ph{display:block}
+.rk .th{width:42px;height:56px;flex:0 0 42px;object-fit:cover;background:#e8e4dc;display:block}
+.rk .st2{display:inline-block;margin-top:6px;font-size:10px;font-weight:800;padding:3px 6px;background:var(--bdBg);color:var(--txt)}
+.rk .st2.gold{background:#f3e2a6;color:#5b4300}.rk .st2.up{background:#d9f0e3;color:#11603a}
+.rk .st2.new{background:#d4f3ef;color:#0b5a52}.rk .st2.back{background:#e7defd;color:#4b2a9a}
+.rk .st2.hot{background:#ffe1cc;color:#8a3a00}.rk .st2.mdl{background:#fbd8ea;color:#8a1155}
+.rk .st2.cam{background:#dbe6ff;color:#1f3f8f}.rk .st2.flat,.rk .st2.down{background:var(--bdBg);color:var(--sub)}
+/* 2026-12 시즌 색감: 12월에만 적용. 홀리 레드 + 에버그린 + 골드, 상단 캔디케인 리본, 은은한 눈송이. */
+.season-12{--acc:#b3122e;--acc2:#b3122e;--xg:#1e5a3c;--xgD:#173d2c;--xgo:#b08a3e;--bg:#f8f4ea}
+body.season-12{background:var(--bg)}
+.season-12::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(circle,rgba(30,90,60,.13) 1.3px,transparent 1.8px),
+    radial-gradient(circle,rgba(179,18,46,.10) 1.1px,transparent 1.6px),
+    radial-gradient(circle,rgba(176,138,62,.16) 1.2px,transparent 1.7px);
+  background-size:96px 118px,138px 156px,176px 204px;background-position:0 0,48px 64px,90px 30px;
+  animation:xsnow 42s linear infinite}
+@keyframes xsnow{to{background-position:0 1180px,48px 1624px,90px 2070px}}
+@media (prefers-reduced-motion:reduce){.season-12::before{animation:none}}
+.season-12 .head{position:relative;border-bottom:0;margin-bottom:30px}
+.season-12 .head::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:7px;
+  background:repeating-linear-gradient(-45deg,#b3122e 0 7px,#f8f4ea 7px 11px,#1e5a3c 11px 18px,#f8f4ea 18px 22px)}
+.season-12 .head-note::before{display:block;font-family:Georgia,serif;font-style:italic;font-weight:400;font-size:12px;color:var(--xg);letter-spacing:.2px;margin-bottom:2px}
+.season-12.xm .head-note::before{content:"Merry Christmas ✦"}
+.season-12.ny .head-note::before{content:"Happy New Year ✦"}
+.season-12 .section-num{color:var(--xg)}
+.season-12 .st h2::after{content:"✦";font-size:11px;color:var(--xgo);margin-left:2px}
+.season-12 .box{border-top-color:var(--xg)}
+.season-12 .cyc .kick{color:var(--xg);border-bottom-color:var(--xg)}
+.season-12 .cyc .kick::before{color:var(--xgo)}
+.season-12 #todayPick .lb{color:var(--acc)}
+.season-12 .quick-nav{border-color:rgba(30,90,60,.28)}
+.season-12 .quick-nav a+a{border-left-color:rgba(30,90,60,.28)}
+.season-12 .btn{background:var(--xgD);border-color:var(--xgD)}
+.season-12 .btn:hover{background:var(--xg);border-color:var(--xg)}
+.season-12 .btn .lb .s{color:#c7d6c4}
+.season-12 .btn .sp::after{color:#e2c27a}
+.season-12 .dday .cta{border-color:var(--xg);color:var(--xg)}
+.season-12 .dday .cta:hover{background:var(--xg);color:#fff}
+.season-12 .pick .why,.season-12 .spot-why{background:rgba(179,18,46,.09)}
+.season-12 .trio .lab{color:var(--acc)}
+.season-12 .first-guide{border-bottom-color:rgba(30,90,60,.28)}
+.btn .tile.mail{margin-right:14px;border-radius:0;flex:0 0 auto}
+.season-12 .btn .tile.mail{background:#efe2bd;color:var(--xgD)}
+/* 첫 화면 표지 */
+html{scroll-behavior:smooth}
+.hero{position:relative;overflow:hidden;color:#fff;background:#0d0d10;min-height:100vh;min-height:100svh;display:flex;z-index:2}
+.hero[hidden]{display:none}
+.has-hero .head{display:none}
+.has-hero .wrap{padding-top:30px}
+.hero-bg{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(30px) saturate(1.25);opacity:.6}
+.hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(13,13,16,.6),rgba(13,13,16,.2) 30%,rgba(13,13,16,.82) 68%,#0d0d10)}
+.hero-snow{display:none}
+.hero-in{position:relative;z-index:3;width:100%;max-width:560px;margin:0 auto;padding:16px 24px 18px;display:flex;flex-direction:column}
+.hero-top{display:flex;justify-content:space-between;align-items:center}
+.hero-logo .brand-logo{width:92px;flex:0 0 92px}
+.hero-date{font-family:Georgia,serif;font-style:italic;font-size:12px;text-align:right;color:rgba(255,255,255,.72);line-height:1.45}
+.hero-date b{display:block;font-family:var(--kr);font-style:normal;font-size:13px;font-weight:800;color:#fff}
+.hero-card{position:relative;display:block;margin:14px auto 0;width:min(76%,calc((100vh - 372px)*.75));width:min(76%,calc((100svh - 372px)*.75));min-width:180px;aspect-ratio:3/4;
+  box-shadow:0 26px 60px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.12);transform:rotate(-1.6deg);animation:heroIn .9s cubic-bezier(.2,.9,.3,1.15) both;cursor:pointer}
+.hero-card img{width:100%;height:100%;object-fit:cover;display:block}
+@keyframes heroIn{from{opacity:0;transform:translateY(26px) rotate(2deg) scale(.94)}to{opacity:1;transform:rotate(-1.6deg)}}
+.hero-tag{position:absolute;top:14px;left:-10px;display:flex;align-items:center;gap:6px;background:var(--acc);color:#fff;font-size:11px;font-weight:800;padding:7px 11px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.hero-tag i{width:6px;height:6px;border-radius:50%;background:#fff;animation:tpB 1.6s ease-in-out infinite}
+.hero-tx{text-align:center;margin-top:18px;animation:heroUp .7s .25s both}
+.hero-m{font-size:12px;font-weight:600;color:rgba(255,255,255,.72)}
+.hero-tx h2{font-size:27px;font-weight:900;letter-spacing:-1px;line-height:1.22;margin-top:4px;word-break:keep-all;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@keyframes heroUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero-cta{position:relative;overflow:hidden;display:flex;justify-content:center;align-items:center;gap:10px;margin-top:16px;padding:17px 14px;
+  background:var(--acc);color:#fff;font-size:16px;font-weight:900;letter-spacing:-.3px;text-decoration:none;cursor:pointer;animation:heroUp .7s .4s both}
+.hero-cta span{font-size:18px;transition:transform .2s}.hero-cta:hover span{transform:translateX(4px)}
+.hero-cta::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:heroShine 3.2s 1.2s ease-in-out infinite}
+@keyframes heroShine{0%{left:-60%}45%,100%{left:130%}}
+.hero-chips{display:flex;gap:7px;margin:12px -24px 0;padding:0 24px;overflow-x:auto;scrollbar-width:none;animation:heroUp .7s .55s both}
+.hero-chips::-webkit-scrollbar{display:none}
+.hero-chips a:first-child{margin-left:auto}.hero-chips a:last-child{margin-right:auto}
+.hero-chips a{flex:0 0 auto;white-space:nowrap;font-size:11.5px;font-weight:700;color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.09);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hero-chips a b{color:#ffd76a;font-weight:900}
+.hero-more{margin:auto auto 0;padding-top:16px;font-size:11px;color:rgba(255,255,255,.62);text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:2px}
+.hero-more i{font-style:normal;font-size:15px;animation:heroBob 1.8s ease-in-out infinite}
+@keyframes heroBob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+.season-12 .hero{background:#0f2a1e}
+.season-12 .hero::after{background:linear-gradient(180deg,rgba(15,42,30,.74),rgba(15,42,30,.3) 30%,rgba(15,42,30,.86) 68%,#0f2a1e)}
+.season-12 .hero-snow{display:block;position:absolute;inset:0;z-index:2;pointer-events:none}
+.season-12 .hero-snow,.season-12 .hero-snow::before,.season-12 .hero-snow::after{background-repeat:repeat}
+.season-12 .hero-snow::before,.season-12 .hero-snow::after{content:"";position:absolute;inset:0}
+.season-12 .hero-snow{background-image:radial-gradient(circle at 17% 23%,rgba(255,255,255,.9) 1.5px,transparent 2.2px),radial-gradient(circle at 71% 61%,rgba(255,255,255,.75) 1.3px,transparent 2px),radial-gradient(circle at 43% 88%,rgba(255,255,255,.6) 1.1px,transparent 1.8px);
+  background-size:157px 173px;animation:heroSnowA 16s linear infinite}
+.season-12 .hero-snow::before{background-image:radial-gradient(circle at 33% 12%,rgba(255,255,255,.55) 2.3px,transparent 3px),radial-gradient(circle at 82% 47%,rgba(255,255,255,.45) 2px,transparent 2.8px),radial-gradient(circle at 9% 76%,rgba(255,255,255,.5) 2.1px,transparent 2.9px);
+  background-size:233px 251px;animation:heroSnowB 24s linear infinite;filter:blur(.6px)}
+.season-12 .hero-snow::after{background-image:radial-gradient(circle at 58% 31%,rgba(255,255,255,.5) .9px,transparent 1.5px),radial-gradient(circle at 24% 54%,rgba(255,255,255,.45) .8px,transparent 1.4px),radial-gradient(circle at 91% 83%,rgba(255,255,255,.5) .9px,transparent 1.5px);
+  background-size:113px 127px;animation:heroSnowC 11s linear infinite}
+@keyframes heroSnowA{from{background-position:0 0}to{background-position:40px 692px}}
+@keyframes heroSnowB{from{background-position:0 0}to{background-position:-60px 753px}}
+@keyframes heroSnowC{from{background-position:0 0}to{background-position:20px 508px}}
+.season-12 .hero-date{color:#e2c27a}
+.season-12 .hero-cta{background:#c8102e}
+.hero-ribbon{position:absolute;left:0;right:0;bottom:0;height:7px;z-index:3;
+  background:repeating-linear-gradient(-45deg,#c8102e 0 7px,#f8f4ea 7px 11px,#2b7a50 11px 18px,#f8f4ea 18px 22px)}
+@media (prefers-reduced-motion:reduce){.hero-card,.hero-tx,.hero-cta,.hero-chips{animation:none}.hero-cta::after,.hero-more i,.season-12 .hero-snow,.season-12 .hero-snow::before,.season-12 .hero-snow::after{animation:none}}
+@media(max-height:620px){.hero-tx h2{font-size:23px}.hero-cta{padding:14px}}
 </style>
 </head>
 <body>
 <div class="bgp"></div><div class="amb"></div>
+<!-- 첫 화면 표지: 인스타에서 들어오면 가장 먼저 보이는 칸. 데이터가 없으면 숨겨진 채로 남고 기존 헤더가 보입니다. -->
+<section id="hero" class="hero" hidden></section>
 <div class="wrap">
 
   <div class="head">
@@ -420,6 +557,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc2);outline-offse
 
   <!-- 오늘의 화보 (인스타 유입 착지) -->
   <div id="todayPick"></div>
+  <div id="monthlySec"></div>
+  <div id="ddaySec"></div>
   <nav class="quick-nav" aria-label="페이지 바로가기"><a href="#newSection">신작</a><a href="#workSection">화보 TOP 3</a><a href="#modelSection">모델 TOP 3</a></nav>
 
   <!-- 신작 -->
@@ -428,11 +567,17 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc2);outline-offse
     <div class="box" id="news"><div class="load">불러오는 중...</div></div>
   </div>
 
+  <!-- 오늘의 추천 (매일 바뀜) -->
+  <div id="dailySec"></div>
+
   <!-- 화보 랭킹 -->
   <div class="sec" id="workSection">
     <div class="st"><h2><span class="section-num">02</span>이번 주 인기 화보</h2><p id="wkSub">주간 화보 순위</p></div>
     <div class="box" id="workRank"><div class="load">불러오는 중...</div></div>
   </div>
+
+  <!-- 이번 주 모델 특집 (매주 바뀜) -->
+  <div id="spotSec"></div>
 
   <!-- 모델 랭킹 -->
   <div class="sec" id="modelSection">
@@ -455,7 +600,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc2);outline-offse
     <div class="st"><h2>구독하고 <em>먼저 받기</em></h2><p>새 화보와 주간 랭킹 알림</p></div>
     <a class="btn" id="btnNews" href="#" target="_blank" rel="noopener">
       <span class="tile mail"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3V5zm2 2v.4l7 4.4 7-4.4V7H5zm0 2.8V17h14V9.8l-7 4.4-7-4.4z"/></svg></span>
-      <span class="lb"><span class="t">뉴스레터 구독</span><span class="s">주간 랭킹 메일로 받기</span></span>
+      <span class="lb"><span class="t">신작 알림 메일 받기</span><span class="s">새 화보와 주간 랭킹을 메일로</span></span>
       <span class="sp"></span>
     </a>
     <a class="btn" id="btnKakao" href="#" target="_blank" rel="noopener">
@@ -495,7 +640,7 @@ const CONFIG = {
   workUrl   : 'https://bcut.maximkorea.net/work/',     // 화보 상세 = workUrl + data.json의 works 키
   instagram : 'https://www.instagram.com/maximbcut/',  // 실제 계정으로 수정
   x         : 'https://x.com/maximbcut',
-  newsletter: '',   // 스티비 구독 폼 — 비우면 버튼 숨김
+  newsletter: 'https://maximbcut.stibee.com/subscribe',   // 스티비 구독 페이지 — 비우면 버튼 숨김
   kakao     : '',   // 카카오톡 채널 — 비우면 버튼 숨김
   rankCount : 3,
   newsCount : 6,
@@ -584,7 +729,13 @@ function gateAttr(id,camp){
   return ' href="#" data-gate="1" data-url="'+esc(workUrl(id,camp))+'"';
 }
 function renderWorks(wi){
-  const rows=weekWorks(wi).slice(0,CONFIG.rankCount).map(r=>{
+  const top=weekWorks(wi).slice(0,CONFIG.rankCount);
+  let stats={};
+  try{stats=hubAssign(hubWeekStats({works:D.works,weeks:(D.weeks||[]).slice(0,wi+1)}),top.map(r=>r.id));}catch(e){}
+  const rows=top.map(r=>{
+    SHOWN.add(String(r.id));
+    const stt=stats[r.id];
+    const pill=stt&&stt.text?'<span class="st2 '+esc(stt.tone||'')+'">'+esc(stt.text)+'</span>':'';
     const w=D.works[r.id]||{};
     const t=tidy(baseTitle(w.title))||'화보';
     const format=kindOf(w.title);
@@ -601,9 +752,9 @@ function renderWorks(wi){
       ? gateAttr(r.id,'rank'+r.rank+'_'+r.id)
       : ' href="'+rankModelUrl(ms[0],'work_rank_item')+'" target="_blank" rel="noopener"';
     return '<a class="rk"'+link+'>'
-      +'<span class="no">'+r.rank+'</span>'
-      +'<span class="tx"><span class="t">'+esc(t)+'</span>'+sub+formatBadge+'</span>'
-      +delta(r.rank,prev)+'</a>';
+      +'<span class="no">'+r.rank+'</span>'+safeImg(w,'th')
+      +'<span class="tx"><span class="t">'+esc(t)+'</span>'+sub+formatBadge+pill+'</span>'
+      +(pill?'':delta(r.rank,prev))+'</a>';
   }).join('');
   $('workRank').innerHTML=rows+moreBtn('화보 랭킹 자세히 보기','work_rank');
 }
@@ -641,6 +792,8 @@ function kindOf(t){
 
 // 방문자의 기기 시간대와 무관하게 한국 공개일을 기준으로 합니다.
 function koreaToday(now=new Date()){
+  // 미리보기용: ?date=YYYY-MM-DD 로 특정 날짜 화면을 볼 수 있습니다.
+  try{const q=new URLSearchParams(location.search).get('date');if(/^\d{4}-\d{2}-\d{2}$/.test(q||''))return q;}catch(e){}
   return new Date(now.getTime()+9*60*60*1000).toISOString().slice(0,10);
 }
 function pickFeaturedId(works,today,random=Math.random){
@@ -663,6 +816,7 @@ function renderNews(){
   if(!items.length){$('news').innerHTML='<div class="load">표시할 신작이 없습니다.</div>';return}
 
   const html=items.map(([id,w])=>{
+    SHOWN.add(String(id));
     const t=tidy(baseTitle(w.title))||'신작 화보';
     const ms=w.models||[];
     const mm=ms.some(n=>(((D.models||{})[n]||{}).tag||'').trim()==='미스맥심');
@@ -675,7 +829,7 @@ function renderNews(){
       ? gateAttr(id,'new_'+id)
       : ' href="'+utm(CONFIG.newUrl,'new_item')+'" target="_blank" rel="noopener"';
     return '<a class="rk nw"'+link+'>'
-      +'<span class="dt">'+fdate(w.pub)+'</span>'
+      +'<span class="dt">'+fdate(w.pub)+'</span>'+safeImg(w,'th')
       +'<span class="tx"><span class="t">'+esc(t)+'</span>'+sub+'</span>'
       +badge+'</a>';
   }).join('');
@@ -694,6 +848,7 @@ function renderToday(){
   if(!id){host.remove();return;}
 
   const w=works[id]||{};
+  TODAY_ID=String(id);SHOWN.add(String(id));
   /* 오늘 공개분이 없으면 라벨을 바꿔 거짓말이 되지 않게 */
   const label=(w.pub===today)?'오늘 공개':'최근 공개';
   const t=tidy(baseTitle(w.title))||'오늘의 화보';
@@ -745,7 +900,7 @@ function hubTrack(name, params){
 function hubMeta(el, rawUrl){
   const info = {link_position:'other', work_id:'', link_campaign:'', destination_host:''};
   try {
-    for (const id of ['firstPurchaseGuide','todayPick','workRank','modelRank','news','social']) {
+    for (const id of ['hero','firstPurchaseGuide','todayPick','monthlySec','ddaySec','dailySec','spotSec','workRank','modelRank','news','social']) {
       if (el.closest('#'+id)) {info.link_position=id;break;}
     }
     if (el.id === 'btnNews') info.link_position='newsletter';
@@ -829,21 +984,265 @@ function links(){
   }
 }
 
+
+/* ===== 주기별로 바뀌는 칸 (2026-12) =====
+   매일: 오늘의 추천 / 매주: 랭킹 배지·모델 특집 / 공개 일정: D-day / 매달 1~7일: 지난달 결산.
+   전부 data.json으로 자동 계산합니다. 이미지는 safe:true(공개용) 표지만 씁니다. */
+let TODAY_ID='';
+let HUB_DDAY=null;
+const SHOWN=new Set();
+const dayNo=d=>Math.floor(Date.parse(d+'T00:00:00Z')/864e5);
+const addDays=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+function wiFor(today){
+  let wi=-1;
+  (D.weeks||[]).forEach((w,i)=>{if(w.date&&w.date<=today&&Array.isArray(w.ranking)&&w.ranking.length)wi=i;});
+  return wi<0?(D.weeks||[]).length-1:wi;
+}
+function isListed(w){return !!w&&/^\d{4}-\d{2}-\d{2}$/.test(w.pub||'')&&w.hidden!==true&&w.published!==false&&!/^(draft|hidden|deleted|unpublished)$/i.test(w.status||'');}
+function safeImg(w,cls){return (w&&w.safe===true&&w.img)?'<img class="'+cls+'" src="'+esc(w.img)+'" alt="" loading="lazy">':'<span class="'+cls+' ph"></span>';}
+function firstModel(w){return ((w&&w.models)||[])[0]||'';}
+function kmd(d){const m=String(d||'').match(/\d{4}-(\d{2})-(\d{2})/);return m?(+m[1])+'월 '+(+m[2])+'일':'';}
+function hubWeekStats(d){
+  const ws=(d.weeks||[]).filter(function(w){return Array.isArray(w.ranking)&&w.ranking.length;});
+  if(!ws.length)return {label:'',map:{},ranking:[]};
+  const k=ws.length-1,cur=ws[k],prev=k>0?ws[k-1]:null,map={};
+  cur.ranking.forEach(function(id,i){
+    const rank=i+1,before=ws.slice(0,k);
+    const pi=prev?prev.ranking.indexOf(id):-1,prevRank=pi>=0?pi+1:null;
+    const ever=before.some(function(w){return w.ranking.indexOf(id)>=0;});
+    const wasNo1=before.some(function(w){return w.ranking[0]===id;});
+    let streak1=0;if(rank===1){streak1=1;for(let j=k-1;j>=0;j--){if(ws[j].ranking[0]===id)streak1++;else break;}}
+    let top5=0;for(let j=k;j>=0;j--){const x=ws[j].ranking.indexOf(id);if(x>=0&&x<5)top5++;else break;}
+    const change=prevRank?prevRank-rank:null;
+    map[id]={rank,prevRank,ever,wasNo1,streak1,top5,change};
+  });
+  /* 신작(첫 진입) 배지를 다양하게 만들기 위한 모델·작가 기록 */
+  const W=d.works||{},mOf=function(id){return (((W[id]||{}).models)||[])[0]||'';};
+  const hasM=function(w,m,n){return w.ranking.slice(0,n).some(function(id){return (((W[id]||{}).models)||[]).indexOf(m)>=0;});};
+  const wd=new Date(cur.date+'T00:00:00Z'),end=isNaN(wd)?'':new Date(wd.getTime()+6*864e5).toISOString().slice(0,10);
+  cur.ranking.forEach(function(id){
+    const s=map[id],m=mOf(id),before=ws.slice(0,k),w=W[id]||{};
+    s.model=m;s.creator=String(w.photo||'').trim();
+    let ms=0;for(let j=k;j>=0;j--){if(m&&hasM(ws[j],m,5))ms++;else break;}
+    s.modelStreak=ms;
+    let m1=0;for(let j=k;j>=0;j--){if(m&&hasM(ws[j],m,1))m1++;else break;}
+    s.modelNo1Streak=m1;
+    s.modelLast1Month='';for(let j=k-1;j>=0;j--){if(m&&hasM(ws[j],m,1)){const mm=String(ws[j].date||'').slice(5,7);s.modelLast1Month=mm?String(parseInt(mm,10)):'';break;}}
+    s.modelWas1=!!m&&before.some(function(x){return hasM(x,m,1);});
+    s.modelEverRanked=!!m&&before.some(function(x){return hasM(x,m,x.ranking.length);});
+    s.modelEverTop5=!!m&&before.some(function(x){return hasM(x,m,5);});
+    let best=99,gap=0;
+    before.forEach(function(x){x.ranking.forEach(function(wid,i){if(m&&(((W[wid]||{}).models)||[]).indexOf(m)>=0&&i+1<best)best=i+1;});});
+    for(let j=k-1;j>=0;j--){if(m&&hasM(ws[j],m,ws[j].ranking.length)){gap=k-j;break;}}
+    s.modelBest=best;s.modelGap=gap;
+    let g5=0;for(let j=k-1;j>=0;j--){if(m&&hasM(ws[j],m,5)){g5=k-j;break;}}
+    s.modelTop5Gap=g5;
+    s.creatorTop5=s.creator?cur.ranking.slice(0,5).filter(function(x){return String((W[x]||{}).photo||'').trim()===s.creator;}).length:0;
+    s.pubThisWeek=!!(cur.date&&end&&w.pub&&w.pub>=cur.date&&w.pub<=end);
+  });
+  return {label:cur.label||'',map,ranking:cur.ranking};
+}
+function hubAssign(st,ids){
+  const used={},out={};
+  ids.forEach(function(id){
+    const s=st.map[id];if(!s)return;
+    if(s.rank===1||s.ever){out[id]=hubStatus(s);return;}
+    const opts=[];
+    const twin=ids.some(function(o){return o!==id&&st.map[o]&&st.map[o].model===s.model&&st.map[o].ever;});
+    if(s.modelStreak>=2&&!twin)opts.push(['mstreak',{text:'💫 신작으로 '+s.modelStreak+'연속 TOP5',tone:'mdl'}]);
+    if(s.modelStreak<2&&s.modelTop5Gap>=3)opts.push(['top5back',{text:'🔁 '+s.modelTop5Gap+'주 만의 TOP5',tone:'back'}]);
+    if(s.model&&!s.modelEverRanked)opts.push(['mdebut',{text:'🌟 첫 랭크인',tone:'new'}]);
+    else if(s.model&&!s.modelEverTop5)opts.push(['mtop5',{text:'🌱 첫 TOP5',tone:'up'}]);
+    if(s.modelEverRanked&&s.modelBest<99&&s.rank<s.modelBest)opts.push(['mbest',{text:'📈 자체 최고 순위',tone:'up'}]);
+    if(s.creatorTop5>=2)opts.push(['creator',{text:'📸 같은 작가 '+s.creatorTop5+'편',tone:'cam'}]);
+    if(s.pubThisWeek){opts.push(['fresh',{text:'⚡ 공개 첫 주',tone:'new'}]);opts.push(['fresh2',{text:'⚡ 이번 주 공개',tone:'new'}]);}
+    const pick=opts.find(function(o){return o[0]==='top5back'?(used[o[0]]||0)<2:!used[o[0]];});
+    if(pick){used[pick[0]]=(used[pick[0]]||0)+1;out[id]=pick[1];}
+    else out[id]={text:s.rank<=3?'🆕 신작 '+s.rank+'위 진입':'🆕 신작 진입',tone:'new'};
+  });
+  return out;
+}
+function hubStatus(s){
+  if(!s)return null;
+  if(s.rank===1){
+    if(s.streak1>=2)return {text:'👑 '+s.streak1+'주 연속 1위',tone:'gold'};
+    if(s.modelNo1Streak>=2)return {text:'👑 신작으로 '+s.modelNo1Streak+'연속 1위',tone:'gold'};
+    if(!s.ever)return {text:s.pubThisWeek?'👑 공개 첫 주 1위':'👑 첫 진입 1위',tone:'gold'};
+    if(s.wasNo1)return {text:'👑 1위 탈환',tone:'gold'};
+    return {text:'👑 첫 1위',tone:'gold'};
+  }
+  if(!s.ever)return {text:s.rank<=3?'🆕 첫 진입에 '+s.rank+'위':'🆕 첫 진입',tone:'new'};
+  if(!s.prevRank)return {text:'🔁 역주행',tone:'back'};
+  if(s.change>=3)return {text:'🚀 '+s.change+'계단↑',tone:'up'};
+  if(s.change>0)return {text:'▲ '+s.change,tone:'up'};
+  if(s.top5>=3)return {text:'🔥 '+s.top5+'주 연속 TOP5',tone:'hot'};
+  if(s.change===0)return {text:'― 유지',tone:'flat'};
+  return {text:'▼ '+(-s.change),tone:'down'};
+}
+
+/* 매일: 최근 12주 TOP5에 들었던 화보 중 하나를 날짜별로 돌려가며 */
+function renderDaily(today,wi){
+  const host=$('dailySec'); if(!host)return;
+  const W=D.works||{},score={},best={};
+  for(let i=Math.max(0,wi-11);i<=wi;i++){
+    const wk=(D.weeks||[])[i]; if(!wk)continue;
+    (wk.ranking||[]).slice(0,5).forEach((id,r)=>{
+      score[id]=(score[id]||0)+1;
+      if(!best[id]||r+1<best[id].rank)best[id]={rank:r+1,label:wk.label||''};
+    });
+  }
+  const pool=Object.keys(score).filter(id=>{const w=W[id];
+      return isListed(w)&&w.pub<=today&&w.safe===true&&w.img&&w.buy==='코인'&&!SHOWN.has(String(id));})
+    .sort((a,b)=>score[b]-score[a]||String(a).localeCompare(String(b),undefined,{numeric:true}))
+    .slice(0,14);
+  if(!pool.length){host.remove();return;}
+  const id=pool[((dayNo(today)%pool.length)+pool.length)%pool.length], w=W[id], b=best[id];
+  const why=b.rank===1?b.label+' 1위 화보':(score[id]>=2?score[id]+'주 동안 TOP5에 오른 화보':b.label+' '+b.rank+'위 화보');
+  host.innerHTML='<div class="cyc"><div class="kick">오늘의 추천<span>'+fdate(today)+' · 매일 바뀌어요</span></div>'
+    +'<a class="pick"'+gateAttr(id,'daily_'+id)+'>'+safeImg(w,'im')
+    +'<span class="tx"><span class="t">'+esc(tidy(baseTitle(w.title))||'추천 화보')+'</span>'
+    +'<span class="m">'+esc((w.models||[]).join(', '))+'</span>'
+    +'<span class="why">'+esc(why)+'</span><span class="go">화보 보러 가기 →</span></span></a></div>';
+  hubTrack('link_hub_feature_view',{link_position:'dailySec',work_id:String(id),link_campaign:'daily_'+id});
+}
+/* 매주: 모델 순위가 가장 많이 오른(또는 새로 들어온) 모델 한 명 */
+function renderSpotlight(today,wi){
+  const host=$('spotSec'); if(!host)return;
+  const W=D.works||{};
+  const cands=weekModels(wi).slice(0,10).map(m=>{
+    const p=wi>0?modelRankAt(m.id,wi-1):0;
+    return {id:m.id,rank:m.rank,prev:p,rise:p?p-m.rank:6};
+  }).sort((a,b)=>b.rise-a.rise||a.rank-b.rank);
+  let pick=null,works=[];
+  for(const c of cands){
+    const ws=Object.entries(W).filter(([,w])=>isListed(w)&&w.pub<=today&&(w.models||[]).includes(c.id)&&w.safe===true&&w.img)
+      .sort((a,b)=>b[1].pub.localeCompare(a[1].pub)).slice(0,3);
+    if(ws.length>=2){pick=c;works=ws;break;}
+  }
+  if(!pick){host.remove();return;}
+  const why=pick.prev?(pick.rise>0?'모델 순위 '+pick.prev+'위 → '+pick.rank+'위':'이번 주 모델 '+pick.rank+'위')
+                     :'모델 순위 새로 진입 · '+pick.rank+'위';
+  const label=((D.weeks||[])[wi]||{}).label||'';
+  host.innerHTML='<div class="cyc"><div class="kick">이번 주 모델 특집<span>'+esc(label)+' · 매주 월요일 바뀌어요</span></div>'
+    +'<div class="spot-name">'+esc(pick.id)+'</div><span class="spot-why">'+esc(why)+'</span>'
+    +'<div class="trio">'+works.map(([id,w])=>'<a'+gateAttr(id,'spot_'+id)+'>'+safeImg(w,'im')
+      +'<span class="t">'+esc(tidy(baseTitle(w.title))||'화보')+'</span><span class="s">'+fdate(w.pub)+' 공개</span></a>').join('')+'</div>'
+    +moreBtn(esc(pick.id)+' 화보 전체 보기','spotlight_more',CONFIG.rankUrl+'?model='+encodeURIComponent(pick.id))+'</div>';
+  hubTrack('link_hub_feature_view',{link_position:'spotSec',link_campaign:'spotlight',model:pick.id});
+}
+/* 공개 일정: 14일 안에 나올 작품 중 최근 랭킹에서 강했던 모델·작가의 작품 */
+function renderDday(today){
+  const host=$('ddaySec'); if(!host)return;
+  const W=D.works||{},wi=wiFor(today),ms={},cs={};
+  for(let i=Math.max(0,wi-11);i<=wi;i++){
+    ((D.weeks||[])[i]||{ranking:[]}).ranking.slice(0,5).forEach((id,r)=>{
+      const w=W[id]||{},m=firstModel(w),c=String(w.photo||'').trim(),p=r===0?3:1;
+      if(m)ms[m]=(ms[m]||0)+p; if(c)cs[c]=(cs[c]||0)+p;
+    });
+  }
+  const end=addDays(today,14);
+  const up=Object.entries(W).filter(([,w])=>isListed(w)&&w.pub>today&&w.pub<=end)
+    .map(([id,w])=>({id,w,score:2*(ms[firstModel(w)]||0)+(cs[String(w.photo||'').trim()]||0)}))
+    .filter(x=>x.score>=4)
+    .sort((a,b)=>b.score-a.score||a.w.pub.localeCompare(b.w.pub));
+  if(!up.length){host.remove();return;}
+  const x=up[0],n=dayNo(x.w.pub)-dayNo(today);
+  HUB_DDAY={id:x.id,n,name:firstModel(x.w)||''};
+  const cta=CONFIG.newsletter?'<a class="cta" href="'+utm(CONFIG.newsletter,'dday_'+x.id)+'" target="_blank" rel="noopener">공개되면 메일로 알려드려요 · 신작 알림 받기 →</a>':'';
+  host.innerHTML='<div class="cyc dday"><div class="kick">곧 공개<span>공개 일정에 따라 바뀌어요</span></div>'
+    +'<div class="dday-row"><span class="num">D-'+n+'</span>'+safeImg(x.w,'im')
+    +'<span class="tx"><span class="t">'+esc(tidy(baseTitle(x.w.title))||'공개 예정 화보')+'</span>'
+    +'<span class="m">'+esc((x.w.models||[]).join(', '))+' · '+kmd(x.w.pub)+' 공개</span></span></div>'+cta+'</div>';
+  hubTrack('link_hub_feature_view',{link_position:'ddaySec',work_id:String(x.id),link_campaign:'dday_'+x.id});
+}
+/* 매달 1~7일: 지난달 주간 랭킹 포인트 합산으로 이달의 화보·모델 */
+function renderMonthly(today){
+  const host=$('monthlySec'); if(!host)return;
+  if(+today.slice(8,10)>7){host.remove();return;}
+  const y=+today.slice(0,4),m=+today.slice(5,7),pm=m===1?12:m-1,py=m===1?y-1:y;
+  const key=py+'-'+String(pm).padStart(2,'0');
+  const weeks=(D.weeks||[]).filter(w=>String(w.date||'').slice(0,7)===key&&Array.isArray(w.ranking));
+  if(!weeks.length){host.remove();return;}
+  const W=D.works||{},wp={},mp={};
+  weeks.forEach(w=>w.ranking.forEach((id,i)=>{const p=pts(i+1);wp[id]=(wp[id]||0)+p;
+    ((W[id]||{}).models||[]).forEach(md=>{mp[md]=(mp[md]||0)+p;});}));
+  const byPts=o=>Object.keys(o).sort((a,b)=>o[b]-o[a]);
+  const topW=byPts(wp).find(id=>isListed(W[id])), topM=byPts(mp)[0];
+  if(!topW||!topM){host.remove();return;}
+  const okM=id=>((W[id]||{}).models||[]).includes(topM)&&(W[id]||{}).safe===true&&(W[id]||{}).img;
+  // 이달의 화보와 같은 사진이 두 번 나오지 않게, 모델 칸은 가능하면 다른 화보 사진을 씁니다.
+  const mw=byPts(wp).find(id=>id!==topW&&okM(id))||Object.keys(W).filter(id=>id!==topW&&okM(id)&&isListed(W[id])).sort((a,b)=>String(W[b].pub).localeCompare(String(W[a].pub)))[0]||byPts(wp).find(okM);
+  host.innerHTML='<div class="cyc"><div class="kick">'+pm+'월 결산<span>매달 1~7일에만 보여요</span></div>'
+    +'<div class="trio duo">'
+    +'<a'+gateAttr(topW,'monthly_work_'+topW)+'>'+safeImg(W[topW],'im')+'<span class="lab">👑 이달의 화보</span>'
+      +'<span class="t">'+esc(tidy(baseTitle(W[topW].title))||'화보')+'</span><span class="s">'+esc((W[topW].models||[]).join(', '))+'</span></a>'
+    +'<a href="'+rankModelUrl(topM,'monthly_model')+'" target="_blank" rel="noopener">'+safeImg(mw?W[mw]:null,'im')+'<span class="lab">⭐ 이달의 모델</span>'
+      +'<span class="t">'+esc(topM)+'</span><span class="s">'+weeks.length+'주 랭킹 포인트 합산</span></a>'
+    +'</div></div>';
+  hubTrack('link_hub_feature_view',{link_position:'monthlySec',link_campaign:'monthly_'+key});
+}
+
+/* 첫 화면 표지: 오늘의 화보를 화면 가득, 바로가기 버튼과 지금 볼 거리(곧 공개, 이번 주 1위, 월간 결산)를 한 화면에. */
+function renderHero(today,wi){
+  const host=$('hero'); if(!host)return;
+  const W=D.works||{};
+  // 표지를 크게 띄우는 칸이라 공개용(safe:true) 표지만 씁니다. 아니면 이번 주 1위 표지로, 그것도 아니면 표지 칸을 빼요.
+  const ok=k=>!!(k&&W[k]&&W[k].img&&W[k].safe===true);
+  let id=ok(TODAY_ID)?TODAY_ID:'';
+  const top1=(weekWorks(wi)[0]||{}).id;
+  if(!id&&ok(top1))id=String(top1);
+  if(!id){host.remove();return;}
+  const w=W[id], isNew=w.pub===today, dec=today.slice(5,7)==='12', d=+today.slice(8,10);
+  const label=isNew?'오늘 공개':(id===TODAY_ID?'최근 공개':'이번 주 1위');
+  const t=tidy(baseTitle(w.title))||'오늘의 화보';
+  const wd='일월화수목금토'[new Date(today+'T00:00:00Z').getUTCDay()];
+  const greet=dec?(d<=25?'Merry Christmas':'Happy New Year'):'오늘의 B컷';
+  const chips=[];
+  if(HUB_DDAY&&$('ddaySec'))chips.push(['ddaySec',(dec?'🎄 ':'⏳ ')+esc(HUB_DDAY.name||'신작')+' <b>D-'+HUB_DDAY.n+'</b>']);
+  if(top1&&W[top1]){const m1=firstModel(W[top1]);chips.push(['workSection','👑 1위 <b>'+esc(m1||tidy(baseTitle(W[top1].title)))+'</b>']);}
+  if($('monthlySec'))chips.push(['monthlySec','⭐ '+((+today.slice(5,7)+10)%12+1)+'월 결산']);
+  else if($('spotSec'))chips.push(['spotSec','✨ 모델 특집']);
+  host.innerHTML='<div class="hero-bg" style="background-image:url(\''+esc(w.img)+'\')"></div><div class="hero-snow"></div>'
+    +'<div class="hero-in">'
+    + '<div class="hero-top"><span class="hero-logo"></span><span class="hero-date">'+greet+'<b>'+fdate(today)+' '+wd+'</b></span></div>'
+    + '<a class="hero-card"'+gateAttr(id,'hero_'+id)+'><img src="'+esc(w.img)+'" alt="" loading="eager"><span class="hero-tag"><i></i>'+label+'</span></a>'
+    + '<div class="hero-tx">'+((w.models||[]).length&&!(w.models||[]).every(m=>t.includes(m))?'<span class="hero-m">'+esc(w.models.join(', '))+'</span>':'')+'<h2>'+esc(t)+'</h2></div>'
+    + '<a class="hero-cta"'+gateAttr(id,'hero_cta_'+id)+'>지금 바로 보기<span>→</span></a>'
+    + (chips.length?'<div class="hero-chips">'+chips.map(c=>'<a href="#'+c[0]+'" data-chip="'+c[0]+'">'+c[1]+'</a>').join('')+'</div>':'')
+    + '<a class="hero-more" href="#firstPurchaseGuide">더 많은 화보 보기<i>↓</i></a>'
+    +'</div>'+(dec?'<div class="hero-ribbon"></div>':'');
+  const lg=document.querySelector('.head .brand-logo img');
+  if(lg){const b=document.createElement('div');b.className='brand-logo';b.appendChild(lg.cloneNode(true));host.querySelector('.hero-logo').appendChild(b);}
+  host.querySelectorAll('[data-chip]').forEach(a=>a.addEventListener('click',()=>hubTrack('link_hub_nav',{link_position:'hero',link_campaign:'chip_'+a.getAttribute('data-chip')})));
+  host.hidden=false; document.body.classList.add('has-hero');
+  const tp=$('todayPick'); if(tp&&(id===TODAY_ID))tp.remove();
+  hubTrack('link_hub_feature_view',{link_position:'hero',work_id:String(id),link_campaign:'hero_'+id});
+}
+
 async function boot(){
+  // 달마다 색감을 바꿉니다. 12월은 25일까지 크리스마스, 26일부터 새해 인사.
+  try{const td=koreaToday();document.body.classList.add('season-'+td.slice(5,7));
+    if(td.slice(5,7)==='12')document.body.classList.add(+td.slice(8,10)<=25?'xm':'ny');}catch(e){}
   socials();links();bindGate();
   try{
     const res=await fetch(CONFIG.dataUrl,{cache:'no-store'});
     D=await res.json();
     if(!Array.isArray(D.points))D.points=[100,90,80,70,60,50,40,30,20,10];
-    const wi=(D.weeks||[]).length-1;
+    const today=koreaToday();
+    const wi=wiFor(today);
     if(wi<0)throw new Error('no weeks');
     const wk=D.weeks[wi];
     $('wkSub').textContent=wk.label+' 기준';
     if($('mdSub'))$('mdSub').textContent=wk.label+' 기준';
     renderToday(); renderWorks(wi); renderModels(wi); renderNews();
+    // 새 칸은 하나가 실패해도 나머지 화면은 그대로 보이게 따로 감쌉니다.
+    for(const f of [()=>renderMonthly(today),()=>renderDday(today),()=>renderDaily(today,wi),()=>renderSpotlight(today,wi),()=>renderHero(today,wi)]){
+      try{f();}catch(e){}
+    }
     bindGate();
   }catch(e){
     const tp=$('todayPick'); if(tp)tp.remove();
+    ['hero','monthlySec','ddaySec','dailySec','spotSec'].forEach(id=>{const el=$(id);if(el)el.remove();});
     ['workRank','modelRank','news'].forEach(id=>{
       $(id).innerHTML='<div class="load">정보를 불러오지 못했습니다.</div>'
         +'<a class="more" href="'+utm(CONFIG.rankUrl,'fallback')+'" target="_blank" rel="noopener">랭킹 사이트로 이동 <span class="ar">→</span></a>';

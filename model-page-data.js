@@ -9,6 +9,16 @@
     '쥬': { year: 2024, season: 15, entries: [['695', '첫 공개 화보'], ['763', 'TOP25'], ['899', '결승'], ['906', '결승']] },
     '박서이': { year: 2026, season: 17, entries: [['1819', 'TOP23'], ['2147', 'TOP14', 'assets/covers/contest-original-2147.webp'], ['2271', 'TOP8', 'assets/covers/contest-original-2271.webp'], ['2414', '결승', 'assets/covers/contest-original-2414.webp']] }
   };
+  // 검색 결과에서 노출은 많은데 클릭이 적은 모델 페이지(Search Console 2026-11-10~12-07 기준).
+  // 사람들이 실제로 검색하는 '맥심 모델 OO', '미맥콘 OO' 표현과 모델 소개를 제목·설명 앞쪽에 둡니다.
+  var SEO_PROFILE = {
+    '주빈': '미맥콘 TOP14 필라테스 원장',
+    '이나': '미맥콘 무대 디자이너',
+    '한서아': '미맥콘 TOP4 모델',
+    '소이': '미맥콘 가정주부',
+    '차유니': '미맥콘 TOP4 전직 치어리더',
+    '여나비': 'BJ 출신 미맥콘 TOP8'
+  };
   function escape(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -89,7 +99,11 @@
         backupCover: publicCover && publicCover !== standardCover ? standardCover : '' };
     }) : [];
     var contest = contestEntries.length ? { year: pilot.year, season: pilot.season, entries: contestEntries } : null;
-    var description = contest
+    var profile = Object.prototype.hasOwnProperty.call(SEO_PROFILE, model) ? SEO_PROFILE[model] : '';
+    if (profile && !pilot) title = '맥심 모델 ' + model + ' 화보 ' + published.length + '편 · ' + profile + ' | 맥심 B컷';
+    var description = profile && !pilot
+      ? profile + ' ' + model + '의 맥심 화보 ' + published.length + '편을 한곳에서 볼 수 있습니다. ' + latestText + ' 맥심 B컷 주간 랭킹과 신작도 함께 확인하세요.'
+      : contest
       ? contest.year + '년 미스맥심 콘테스트 시즌 ' + contest.season + ' 우승자 ' + model + '의 출연 화보 ' + contest.entries.length + '편을 라운드별로 만나보세요. 맥심 B컷에서 ' + model + '의 신작과 전체 화보도 확인할 수 있습니다.'
       : model + ' 화보는 현재 ' + published.length + '편이 공개되어 있습니다. ' + latestText + ' 맥심 B컷에서 인기 화보와 신작을 확인하세요.';
     var faq = [

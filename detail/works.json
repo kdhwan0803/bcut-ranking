@@ -1,0 +1,44 @@
+{
+ "2594": {
+  "kind": "PHOTO",
+  "title": "Date In TOKYO",
+  "tagline": "비 내린 도쿄, 이연우의 하루",
+  "logline": "도쿄 타워 아래에서 시작해 네온 골목을 지나 호텔 방까지. 하얀 원피스 하나로 이어지는 하루예요.",
+  "model": "이연우",
+  "modelId": 123,
+  "modelTag": "미맥콘 TOP4",
+  "pair": "2595",
+  "keywords": [
+   "도쿄 로케",
+   "데이트",
+   "화이트 원피스",
+   "네온 골목",
+   "호텔"
+  ],
+  "hero": [
+   "assets/detail/2594/h002.jpg",
+   "assets/detail/2594/h009.jpg",
+   "assets/detail/2594/h047.jpg",
+   "assets/detail/2594/h049.jpg"
+  ],
+  "chapters": [
+   {
+    "t": "DAY · 도쿄 타워와 공원",
+    "n": "43장",
+    "d": "비 오는 도쿄 타워 아래, 우산을 든 데이트의 시작.",
+    "img": "assets/detail/2594/h002.jpg"
+   },
+   {
+    "t": "NIGHT · 네온 골목",
+    "n": "20장",
+    "d": "스티커로 뒤덮인 골목 벽 앞, 밤이 깊어지는 순간.",
+    "img": "assets/detail/2594/h047.jpg"
+   },
+   {
+    "t": "ROOM · 호텔 방",
+    "n": "94장 · 구매 후 감상",
+    "d": "하루의 끝, 둘만 남은 방. 이 화보의 절반 이상이 여기 있어요."
+   }
+  ]
+ }
+}

@@ -547,7 +547,7 @@ html{scroll-behavior:smooth}
   </div>
 
 
-  <!-- 첫 방문 안내: 이용 방법 + 입문 추천 3편(data.json firstBuy.picks, 메인·모델 페이지와 같은 작품). 2026-12-12. -->
+  <!-- 첫 방문 안내: 이용 방법 + 입문 추천 3편(data.json firstBuy.items에서 방문마다 가중치 추첨, 메인·모델 페이지와 같은 후보). 2026-12-12. -->
   <details class="first-guide" id="firstPurchaseGuide">
     <summary>
       <span><span class="guide-title">맥심B컷이 처음이라면</span>
@@ -1135,13 +1135,22 @@ function renderDaily(today,wi){
     +'<span class="why">'+esc(why)+'</span><span class="go">화보 보러 가기 →</span></span></a></div>';
   hubTrack('link_hub_feature_view',{link_position:'dailySec',work_id:String(id),link_campaign:'daily_'+id});
 }
-/* 첫 방문 안내 04: 입문 추천 3편. data.json firstBuy.picks 한 곳에서 관리하고, 공개용(safe:true) 표지만 씁니다. */
+/* 첫 방문 안내 04: 입문 추천 3편. data.json firstBuy.items(가중치 w 1~3)에서 방문마다 새로 뽑음, 같은 모델은 한 편만. 메인·모델 페이지와 같은 후보. 2026-12-12. */
+let guidePickIds=null;
 function renderGuidePicks(today){
   const host=$('guidePicks'),row=$('guidePicksRow'); if(!host||!row)return;
-  const fb=D.firstBuy||{},W=D.works||{};
-  const ids=(fb.enabled===true&&Array.isArray(fb.picks)?fb.picks:[]).map(p=>String(p&&p.id))
-    .filter(id=>{const w=W[id];return isListed(w)&&w.pub<=today&&w.safe===true&&w.img;}).slice(0,3);
-  if(ids.length<3){host.remove();return;}
+  const fb=D.firstBuy||{},W=D.works||{},wt={};
+  const pool=(fb.enabled===true&&Array.isArray(fb.items)?fb.items:[]).map(p=>{const id=String(p&&p.id);wt[id]=Number(p&&p.w)>0?Number(p.w):1;return id;})
+    .filter((id,i,all)=>{const w=W[id];return all.indexOf(id)===i&&isListed(w)&&w.pub<=today&&w.safe===true&&w.img;});
+  if(pool.length<3){host.remove();return;}
+  if(!guidePickIds){
+    const keyed=pool.map(id=>({id,k:Math.pow(Math.random(),1/wt[id])})).sort((x,y)=>y.k-x.k),seen=new Set(),rest=[];
+    guidePickIds=[];
+    for(const x of keyed){if(guidePickIds.length>=3)break;const ms=(W[x.id].models||[]).map(String);
+      if(ms.some(m=>seen.has(m))){rest.push(x.id);continue;}ms.forEach(m=>seen.add(m));guidePickIds.push(x.id);}
+    for(const id of rest){if(guidePickIds.length>=3)break;guidePickIds.push(id);}
+  }
+  const ids=guidePickIds;
   if(fb.picksIntro&&$('guidePicksLead'))$('guidePicksLead').textContent=fb.picksIntro+'.';
   row.innerHTML=ids.map(id=>{const w=W[id];return '<a'+gateAttr(id,'first_visit')+'>'+safeImg(w,'im')
     +'<span class="t">'+esc(tidy(baseTitle(w.title))||'화보')+'</span><span class="s">'+esc((w.models||[]).join(', '))+'</span></a>';}).join('');

@@ -62,8 +62,10 @@
     }
     document.dispatchEvent(new CustomEvent('bcut:model-update', { detail: state }));
   }
-  // '처음이라면' starter picks: the same fixed works as the home corner (data.json firstBuy.picks).
+  // '처음이라면' starter picks: drawn from the same weighted pool as the home corner (data.json firstBuy.items, w 1~3).
+  // A new draw on each page load; the 60-second data refresh keeps the same three unless the pool changes.
   // Public covers (safe:true) only; links go straight to the B컷 work page with firstBuy.utm.
+  var firstPickDraw = null;
   function attr(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
   function firstPicksStyle() {
     if (document.getElementById('bcut-mfirst-css')) return;
@@ -83,13 +85,31 @@
   function firstPickTitle(title) {
     return String(title || '').replace(/\(\s*19\s*\)/g, '').replace(/\[[^\]]*\]/g, '').replace(/\(\s*(photo|video)[^)]*\)/gi, '').replace(/\s{2,}/g, ' ').trim() || String(title || '');
   }
+  function drawFirstPicks(pool, count, weight, models) {
+    var keyed = pool.map(function (id) { return { id: id, k: Math.pow(Math.random(), 1 / Math.max(0.1, weight(id))) }; })
+      .sort(function (x, y) { return y.k - x.k; });
+    var out = [], seen = {}, rest = [];
+    keyed.forEach(function (x) {
+      if (out.length >= count) return;
+      var ms = models(x.id);
+      if (ms.some(function (m) { return seen[m]; })) { rest.push(x.id); return; }
+      ms.forEach(function (m) { seen[m] = 1; }); out.push(x.id);
+    });
+    rest.forEach(function (id) { if (out.length < count) out.push(id); });
+    return out;
+  }
   function renderFirstPicks(data) {
     var conf = data.firstBuy, today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
-    var existing = document.getElementById('first-picks');
-    var picks = conf && conf.enabled === true && Array.isArray(conf.picks) ? conf.picks.map(function (p) { return String(p && p.id); }).filter(function (id) {
-      var w = data.works[id]; return w && w.safe === true && w.img && !(w.pub && w.pub > today);
-    }).slice(0, 3) : [];
-    if (picks.length < 3) { if (existing) existing.remove(); return; }
+    var existing = document.getElementById('first-picks'), weights = {};
+    var pool = conf && conf.enabled === true && Array.isArray(conf.items) ? conf.items.map(function (p) {
+      var id = String(p && p.id); weights[id] = Number(p && p.w) > 0 ? Number(p.w) : 1; return id;
+    }).filter(function (id, i, all) {
+      var w = data.works[id]; return all.indexOf(id) === i && w && w.safe === true && w.img && !(w.pub && w.pub > today);
+    }) : [];
+    var count = Number(conf && conf.picksShow) > 0 ? Number(conf.picksShow) : 3, sig = pool.slice().sort().join(',') + '|' + count;
+    if (!firstPickDraw || firstPickDraw.sig !== sig) firstPickDraw = { sig: sig, ids: drawFirstPicks(pool, count, function (id) { return weights[id]; }, function (id) { return (data.works[id].models || []).map(String); }) };
+    var picks = pool.length >= count ? firstPickDraw.ids : [];
+    if (picks.length < 3 || picks.length < count) { if (existing) existing.remove(); return; }
     var u = conf.utm || {}, slug = (location.pathname.match(/([^/]+)\.html$/) || [])[1] || 'model';
     var query = 'utm_source=' + encodeURIComponent(u.source || 'bcutrank') + '&utm_medium=' + encodeURIComponent(u.medium || 'referral') +
       '&utm_campaign=' + encodeURIComponent(u.campaign || 'first_visit') + '&utm_content=' + encodeURIComponent('model_' + slug);

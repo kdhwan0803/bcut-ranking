@@ -16,10 +16,22 @@
    "호텔"
   ],
   "hero": [
-   "assets/detail/2594/h002.jpg",
-   "assets/detail/2594/h009.jpg",
-   "assets/detail/2594/h047.jpg",
-   "assets/detail/2594/h049.jpg"
+   {
+    "src": "assets/detail/2594/h049.jpg",
+    "x": 73
+   },
+   {
+    "src": "assets/detail/2594/h047.jpg",
+    "x": 37
+   },
+   {
+    "src": "assets/detail/2594/h009.jpg",
+    "x": 47
+   },
+   {
+    "src": "assets/detail/2594/h002.jpg",
+    "x": 0
+   }
   ],
   "chapters": [
    {

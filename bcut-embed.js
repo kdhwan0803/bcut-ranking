@@ -1,6 +1,6 @@
 /* MAXIM B컷 · 함께 산 화보 / 함께 보면 좋은 화보 임베드 (외부 로더용) · ROT-FINAL-8: recs.json(동시구매) 있으면 '함께 산 화보'로 표시 · ROT-FINAL-9: data.json에 없는 화보(공개 전)에서도 최근작으로 채움 · ROT-FINAL-10: MORE 섹션이 없는 화보에서 블록이 상단으로 튀던 문제 수정(로더 스니펫 위치에 삽입) */
 (function(){
-  window.__bcutVer='ROT-FINAL-12-PAIR-COMING-1-IMGURL-1-COMPACT-1-SET-1-NATIVEMODEL-OPEN-1-BACK-1-LOOKS-1';
+  window.__bcutVer='ROT-FINAL-12-PAIR-COMING-1-IMGURL-1-COMPACT-1-SET-1-NATIVEMODEL-OPEN-1-BACK-1-LOOKS-1-DETAIL-PILOT-1';
   if(document.getElementById('bcut-recs')) return;
   var COUNT=4, BASE='https://bcutrank.com', SITE='https://bcut.maximkorea.net/work/';
   function imageUrl(src){
@@ -15,6 +15,8 @@
   function recommendationImage(w){return imageUrl(w&&(w.officialImg||w.img));}
   var m=location.pathname.match(/\/work\/(\d{2,6})/); var id=m?m[1]:'';
   if(!id) return;
+  // 상세 페이지 통일 틀 시범: 지정한 작품에서만 불러온다
+  if(({'2594':1})[id]&&!document.getElementById('bcd-loader')){var bcdS=document.createElement('script');bcdS.id='bcd-loader';bcdS.src=BASE+'/bcut-detail.js?v=20261212a';bcdS.async=true;(document.head||document.documentElement).appendChild(bcdS);}
   var css='.bctg{margin:26px auto;max-width:1000px;background:#14141a;border-radius:16px;padding:20px 20px 18px;color:#fff;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.18)}'
    +'.bctg-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}'
    +'.bctg-eye{display:block;font-size:10.5px;font-weight:900;letter-spacing:2.5px;color:#ff5a66;margin-bottom:5px}'

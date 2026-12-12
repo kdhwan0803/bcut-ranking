@@ -547,7 +547,7 @@ html{scroll-behavior:smooth}
   </div>
 
 
-  <!-- 첫 방문 안내: 추천 작품 없이 이용 방법을 설명합니다. 2026-10-11. -->
+  <!-- 첫 방문 안내: 이용 방법 + 입문 추천 3편(data.json firstBuy.picks, 메인·모델 페이지와 같은 작품). 2026-12-12. -->
   <details class="first-guide" id="firstPurchaseGuide">
     <summary>
       <span><span class="guide-title">맥심B컷이 처음이라면</span>
@@ -576,6 +576,11 @@ html{scroll-behavior:smooth}
           <li><strong>분량</strong> · 사진 수, 영상 편수와 재생시간</li>
           <li><strong>가격·이용 방식</strong> · 필요한 코인과 구독 대상 여부</li>
         </ul>
+      </section>
+      <section class="guide-section" id="guidePicks" hidden aria-labelledby="guide-picks-title">
+        <h3 id="guide-picks-title"><span class="guide-number" aria-hidden="true">04</span>처음 보기 좋은 화보 3편</h3>
+        <p id="guidePicksLead">처음 B컷을 찾은 분들이 많이 고른 화보예요.</p>
+        <div class="trio" id="guidePicksRow"></div>
       </section>
     </div>
   </details>
@@ -1130,6 +1135,23 @@ function renderDaily(today,wi){
     +'<span class="why">'+esc(why)+'</span><span class="go">화보 보러 가기 →</span></span></a></div>';
   hubTrack('link_hub_feature_view',{link_position:'dailySec',work_id:String(id),link_campaign:'daily_'+id});
 }
+/* 첫 방문 안내 04: 입문 추천 3편. data.json firstBuy.picks 한 곳에서 관리하고, 공개용(safe:true) 표지만 씁니다. */
+function renderGuidePicks(today){
+  const host=$('guidePicks'),row=$('guidePicksRow'); if(!host||!row)return;
+  const fb=D.firstBuy||{},W=D.works||{};
+  const ids=(fb.enabled===true&&Array.isArray(fb.picks)?fb.picks:[]).map(p=>String(p&&p.id))
+    .filter(id=>{const w=W[id];return isListed(w)&&w.pub<=today&&w.safe===true&&w.img;}).slice(0,3);
+  if(ids.length<3){host.remove();return;}
+  if(fb.picksIntro&&$('guidePicksLead'))$('guidePicksLead').textContent=fb.picksIntro+'.';
+  row.innerHTML=ids.map(id=>{const w=W[id];return '<a'+gateAttr(id,'first_visit')+'>'+safeImg(w,'im')
+    +'<span class="t">'+esc(tidy(baseTitle(w.title))||'화보')+'</span><span class="s">'+esc((w.models||[]).join(', '))+'</span></a>';}).join('');
+  host.hidden=false;
+  const lead=document.querySelector('#firstPurchaseGuide .guide-lead');
+  if(lead)lead.textContent='서비스·이용 방법·처음 보기 좋은 화보 3편';
+  const guide=$('firstPurchaseGuide');
+  if(guide&&!guide.__picks){guide.__picks=1;guide.addEventListener('toggle',()=>{
+    if(guide.open)hubTrack('link_hub_feature_view',{link_position:'firstPurchaseGuide',link_campaign:'first_visit'});});}
+}
 /* 매주: 모델 순위가 가장 많이 오른(또는 새로 들어온) 모델 한 명 */
 function renderSpotlight(today,wi){
   const host=$('spotSec'); if(!host)return;
@@ -1278,7 +1300,7 @@ async function boot(){
     if($('mdSub'))$('mdSub').textContent=wk.label+' 기준';
     renderToday(); renderWorks(wi); renderModels(wi); renderNews();
     // 새 칸은 하나가 실패해도 나머지 화면은 그대로 보이게 따로 감쌉니다.
-    for(const f of [()=>renderMonthly(today),()=>renderDday(today),()=>renderDaily(today,wi),()=>renderSpotlight(today,wi),()=>renderHero(today,wi)]){
+    for(const f of [()=>renderMonthly(today),()=>renderDday(today),()=>renderDaily(today,wi),()=>renderSpotlight(today,wi),()=>renderHero(today,wi),()=>renderGuidePicks(today)]){
       try{f();}catch(e){}
     }
     bindGate();

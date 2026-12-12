@@ -3199,6 +3199,12 @@ class Component extends DCLogic {
       link_origin:'work_detail',browse_origin:'work_list',link_url:'https://bcut.maximkorea.net/work/'+id,transport_type:'beacon'}));}catch(e){}
   }
 
+  /* Commerce link for the first-purchase corner, tagged with firstBuy.utm so B컷 GA shows which spot brought the visitor. */
+  firstBuyUrl(id,place){
+    const u=(this.state.D&&this.state.D.firstBuy&&this.state.D.firstBuy.utm)||{};
+    const q=new URLSearchParams({utm_source:u.source||'bcutrank',utm_medium:u.medium||'referral',utm_campaign:u.campaign||'first_visit',utm_content:place});
+    return 'https://bcut.maximkorea.net/work/'+encodeURIComponent(id)+'?'+q.toString();
+  }
   trackFirstBuy(event,context,origin){
     try{if(context&&window.BCUTMeasurement)window.BCUTMeasurement.click(event,context,origin);}catch(e){}
   }
@@ -4351,7 +4357,7 @@ class Component extends DCLogic {
           simShow:'none',simLabel:'이 화보와 비슷한',similar:[],
           gridShow:'none',gridLabel:'',others:[],
           trackOutbound:()=>this.trackWorkOutbound(S.modal.experiment,S.modal.browse,id),
-          cta:'https://bcut.maximkorea.net/work/'+id,ctaLabel:(wr&&wr<=10?'이번 주 #'+wr+' · ':'')+(_subActive?'구독하고 보기 ›':'코인으로 바로 보기 ›'),origHintShow:'block',
+          cta:(S.modal.experiment&&S.modal.experiment.module==='first_buy')?this.firstBuyUrl(id,'home_modal'):'https://bcut.maximkorea.net/work/'+id,ctaLabel:(wr&&wr<=10?'이번 주 #'+wr+' · ':'')+(_subActive?'구독하고 보기 ›':'코인으로 바로 보기 ›'),origHintShow:'block',
           buyRowShow:'flex',buyTagShow:'inline-block',buyTag:_subActive?'구독 회원 무료 열람 · 매주 신작까지':'개별 구매',
           hypeShow:(wr&&wr<=10)?'inline-flex':'none',hypeColor:(st>=2||(wr&&wr<=3))?'var(--acc)':'var(--mut)',hypeText:(st>=2)?('👑 '+st+'주 연속 TOP3 인기'):((wr&&wr<=3)?'🔥 지금 가장 많이 보는 화보':((wr&&wr<=10)?'이번 주 인기 급상승':'')),
           copy:()=>this.copyLink(id),copyLabel:S.copied?'복사됨 ✓':'링크 복사',
@@ -4532,30 +4538,33 @@ class Component extends DCLogic {
     base.firstBuyShow='none';base.firstBuyItems=[];base.firstBuyRefreshShow='none';base.firstBuyRefresh=()=>{};
     const firstBuy=D.firstBuy;
     if(firstBuy && firstBuy.enabled === true && V==='home' && Array.isArray(firstBuy.items)){
-      const firstBuySource=new Map();
-      for(const p of firstBuy.items){
+      // firstBuy.picks: fixed starter works shown first here and on model pages / link.html; items: the rotating rest.
+      const firstBuySource=new Map(),firstBuyPicks=[];
+      for(const p of (Array.isArray(firstBuy.picks)?firstBuy.picks:[]).concat(firstBuy.items)){
         const id=String(p&&p.id),w=W[id];
         if(!w||firstBuySource.has(id)||(w.pub&&w.pub>today))continue;
         firstBuySource.set(id,p);
+        if(Array.isArray(firstBuy.picks)&&firstBuy.picks.includes(p))firstBuyPicks.push(id);
       }
-      const firstBuyPool=[...firstBuySource.keys()];
+      const firstBuyPool=[...firstBuySource.keys()].filter(id=>!firstBuyPicks.includes(id));
       const firstBuyCount=Number.isInteger(firstBuy.show)&&firstBuy.show>0?firstBuy.show:6;
-      if(firstBuyPool.length>=4){
-        base.firstBuyItems=this.firstBuyCurrent(firstBuyPool,firstBuyCount).map((id,i)=>{
+      const firstBuyRotate=Math.max(0,firstBuyCount-firstBuyPicks.length);
+      if(firstBuyPicks.length+firstBuyPool.length>=4){
+        base.firstBuyItems=firstBuyPicks.slice(0,firstBuyCount).concat(firstBuyRotate?this.firstBuyCurrent(firstBuyPool,firstBuyRotate):[]).map((id,i)=>{
           const w=W[id],title=this.splitTitle(w.title||id).name,model=(w.models||[]).join(' & ');
           const context={module:'first_buy',shelf_id:'first-buy-v1',shelf_group:'first_buy',work_id:id,card_position:i+1};
           return {id,title,measureContext:JSON.stringify(context),img:w.img||'',blur:this.blurOf(id),model,
             loading:'lazy',fetchPriority:'auto',
-            format:window.BCUTCatalogueUI.format(w,firstBuySource.get(id)),url:'https://bcut.maximkorea.net/work/'+id,
+            format:window.BCUTCatalogueUI.format(w,firstBuySource.get(id)),url:this.firstBuyUrl(id,'home_card'),
             infoLabel:title+' 작품 정보',linkLabel:title+' 작품 보러 가기 (새 창)',
             open:()=>{this.trackFirstBuy('bcut_firstbuy_card_open',context,'poster');this.openWork(id,context);},
             outbound:()=>this.trackFirstBuy('bcut_firstbuy_outbound',context,'card')};
         });
         base.firstBuyShow='block';
         base.firstBuyTitle=firstBuy.title||'처음이라면 이 화보부터';base.firstBuyIntro=firstBuy.intro||'';
-        if(firstBuyPool.length>firstBuyCount){
+        if(firstBuyRotate&&firstBuyPool.length>firstBuyRotate){
           base.firstBuyRefreshShow='inline-block';
-          base.firstBuyRefresh=()=>{this.firstBuyCurrent(firstBuyPool,firstBuyCount,true);
+          base.firstBuyRefresh=()=>{this.firstBuyCurrent(firstBuyPool,firstBuyRotate,true);
             this._firstBuyTurn=(this._firstBuyTurn||0)+1;this.trackFirstBuyRefresh(this._firstBuyTurn);
             this.setState({firstBuyTurn:this._firstBuyTurn});};
         }

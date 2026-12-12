@@ -25,12 +25,12 @@
     });
   }).catch(function (e) { if (window.console) console.warn('bcut-detail', e); });
 
-  function undo() { ['bcd-css', 'bcd-hero', 'bcd-body', 'bcd-rows', 'bcd-sticky', 'bcd-lb'].forEach(function (x) { var n = document.getElementById(x); if (n) n.remove(); }); document.body.classList.remove('bcd-on'); }
+  function undo() { ['bcd-css', 'bcd-board', 'bcd-rows', 'bcd-lb'].forEach(function (x) { var n = document.getElementById(x); if (n) n.remove(); });  }
 
   function render(C, data, factsAll) {
     var works = data.works || {}, w = works[id] || {}, F = (factsAll.works || {})[id] || {}, wk = (data.weeks || [])[data.weeks.length - 1] || {};
-    var box = $('#work-view .slider-container'), wrap = $('#work-wrap'), tab = $('#work-tab-div');
-    if (!box || !wrap || !tab) return;
+    var box = $('#work-view .slider-container');
+    if (!box) return;
     var isVideo = C.kind === 'VIDEO', pub = F.publicationDate || w.pub, coin = F.coin;
     if (!pub || !coin) return;
     var ranking = (wk.ranking || []).map(String), rank = ranking.indexOf(id) + 1;
@@ -56,8 +56,8 @@
     var hero = (C.hero || []).map(function (u) { return new URL(u, BASE + '/').href; }); if (!hero.length) return;
     var n = hero.length;
 
-    var css = '#work-wrap{background:#0f0e12!important;color:#f4f1f3}#work-top,#work-rating-mobile{display:none!important}' +
-      '#bcd-hero{position:relative;height:74vh;min-height:520px;max-height:780px;overflow:hidden;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}' +
+    var css = '#bcd-board,#bcd-rows{background:#0f0e12;color:#f4f1f3;border-radius:14px;overflow:hidden;margin:14px 0}#bcd-board{padding-bottom:14px}#bcd-rows{padding:0 14px 14px}#bcd-body{padding:0 14px}' +
+      '#bcd-hero{position:relative;height:540px;overflow:hidden;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}' +
       '#bcd-hero .f{position:absolute;top:0;right:0;bottom:0;left:0;background-size:cover;background-position:center 35%;opacity:0;animation:bcdf ' + (n * 5) + 's infinite}' +
       '@keyframes bcdf{0%{opacity:0;transform:scale(1.06)}' + (25 / n).toFixed(1) + '%{opacity:1}' + (100 / n).toFixed(1) + '%{opacity:1}' + (120 / n).toFixed(1) + '%{opacity:0;transform:scale(1)}100%{opacity:0}}' +
       '#bcd-hero:after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(180deg,rgba(15,14,18,0) 30%,rgba(15,14,18,.78) 66%,#0f0e12 100%),linear-gradient(90deg,rgba(15,14,18,.55),rgba(15,14,18,0) 60%)}' +
@@ -68,7 +68,7 @@
       '.bcd-l{font-size:15px;line-height:1.6;color:#ece7ee;margin:12px 0 14px}' +
       '.bcd-b1{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;background:#fff;color:#141217!important;border-radius:8px;padding:13px 10px;font-weight:900;font-size:18px;border:0;cursor:pointer}.bcd-b1 em{font-style:normal;font-weight:600;font-size:12px;color:#5a5260;margin-top:2px}' +
       '.bcd-b2{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border:1px solid rgba(255,255,255,.28);border-radius:8px;background:rgba(20,18,23,.45);color:#f4f1f3!important;text-decoration:none!important}.bcd-b2 .ic{width:30px;height:30px;flex-shrink:0;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:12px}.bcd-b2 .tx{flex:1;min-width:0}.bcd-b2 b{display:block;font-size:13px}.bcd-b2 em{display:block;font-style:normal;font-size:11.5px;color:#bdb5c0;margin-top:1px}.bcd-b2 .go{font-size:12px;font-weight:800;color:#ffb8c1;white-space:nowrap}' +
-      '#work-tab-div{background:#0f0e12}#work-tab-div *{color:#d8d2da!important;background:transparent!important;border-color:#2c2932!important}' +
+      
       '.bcd-sec{padding:24px 3px 4px;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#f4f1f3;word-break:keep-all}.bcd-sec h2{font-size:18px;margin:0 0 12px;font-weight:800;color:#fff}.bcd-sec h2 small{font-size:12px;color:#9b93a0;font-weight:500;margin-left:6px}' +
       '.bcd-pv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.bcd-pvi{position:relative;padding:0;border:0;background:#26232b;border-radius:6px;overflow:hidden;aspect-ratio:2/3;cursor:zoom-in}.bcd-pvi img{width:100%;height:100%;object-fit:cover;display:block}.bcd-pvi span{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;border-radius:4px;padding:1px 5px}' +
       '.bcd-pvm{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:6px;aspect-ratio:2/3;background:linear-gradient(150deg,#4a2234,#1b1720);color:#fff}.bcd-pvm b{font-size:22px;font-weight:900}.bcd-pvm span{font-size:12px;color:#cfc8d2;margin-top:6px;line-height:1.4}' +
@@ -76,10 +76,10 @@
       '.bcd-cast{font-size:13px;line-height:1.8;color:#a59ea9}.bcd-cast b{color:#f4f1f3;font-weight:600}.bcd-cast a{color:#ffb8c1!important}.bcd-cast .tag{display:inline-block;background:#26232b;color:#e6e0e8;border-radius:4px;padding:1px 7px;font-size:12px;margin-left:4px}' +
       '.bcd-row{display:flex;gap:9px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}.bcd-row::-webkit-scrollbar{display:none}.bcd-pc{flex:0 0 116px;color:#d8d2da!important;text-decoration:none!important}.bcd-pc img{width:116px;height:162px;object-fit:cover;border-radius:6px;display:block;background:#26232b}.bcd-pc span{font-size:11.5px;margin-top:6px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.bcd-pc em{display:block;font-style:normal;font-size:10.5px;color:#8c8592;margin-top:2px}' +
       '.bcd-tp{flex:0 0 150px;position:relative;height:150px;display:block}.bcd-tp b{position:absolute;left:-4px;bottom:-14px;font-size:118px;font-weight:900;line-height:1;color:#0f0e12;-webkit-text-stroke:3px #77707c;letter-spacing:-8px;font-family:Arial,sans-serif}.bcd-tp img{position:absolute;right:0;top:0;width:96px;height:134px;object-fit:cover;border-radius:6px}' +
-      '#bcd-sticky{position:fixed;left:0;right:0;bottom:0;z-index:1040;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(15,14,18,.95);border-top:1px solid #26232b;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}#bcd-sticky a,#bcd-sticky button{text-align:center;border-radius:8px;padding:11px 6px;font-weight:800;font-size:14px;color:#fff!important;text-decoration:none!important;border:0;cursor:pointer}#bcd-sticky .p{flex:2.2;background:#e3263b}#bcd-sticky .s{flex:1;font-size:12.5px;background:transparent;border:1px solid #4a4550}body.bcd-on{padding-bottom:70px}' +
+      '#bcd-sticky{position:fixed;left:0;right:0;bottom:0;z-index:1040;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(15,14,18,.95);border-top:1px solid #26232b;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}#bcd-sticky a,#bcd-sticky button{text-align:center;border-radius:8px;padding:11px 6px;font-weight:800;font-size:14px;color:#fff!important;text-decoration:none!important;border:0;cursor:pointer}#bcd-sticky .p{flex:2.2;background:#e3263b}#bcd-sticky .s{flex:1;font-size:12.5px;background:transparent;border:1px solid #4a4550}' +
       '#bcd-lb{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2000;background:rgba(0,0,0,.96);display:none;flex-direction:column;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif}#bcd-lb.on{display:flex}#bcd-lb .tp{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;font-size:13px;color:#cfc8d2}#bcd-lb .tp button{background:none;border:0;color:#fff;font-size:26px}#bcd-lb .st{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center}#bcd-lb .st img{max-width:100%;max-height:100%;object-fit:contain}#bcd-lb.full .st{display:block}#bcd-lb.full .st img{max-width:none;max-height:none;margin:0 auto}#bcd-lb .bt{display:flex;gap:8px;justify-content:center;padding:10px 12px 16px}#bcd-lb .bt button{background:#2c2932;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:13px;font-weight:700}#bcd-lb .bt .z{background:#fff;color:#141217}' +
-      '#bcut-paired-version,#bcut-recs,#bcut-rankbanner,.slider-container>.main-slider,.slider-container>.section-title,.slider-container>.thumb-slider{display:none!important}#bcut-welcome-back{margin-top:22px}' +
-      '@media(min-width:992px){#bcd-hero{height:84vh;max-height:820px}#bcd-hero .hc{padding:0 56px 56px}.bcd-t{font-size:72px}.bcd-l{font-size:17px;max-width:560px}.bcd-b1,.bcd-b2{max-width:460px}.bcd-pv{grid-template-columns:repeat(3,200px);gap:12px}.bcd-ep .th{width:210px}.bcd-pc{flex-basis:150px}.bcd-pc img{width:150px;height:210px}.bcd-tp{flex-basis:210px;height:200px}.bcd-tp b{font-size:170px}.bcd-tp img{width:132px;height:184px}#bcd-sticky{display:none}body.bcd-on{padding-bottom:0}}';
+      '#work-view #bcut-paired-version,#work-view #bcut-recs,#work-view #bcut-rankbanner,#work-view .slider-container>.main-slider,#work-view .slider-container>.section-title,#work-view .slider-container>.thumb-slider{display:none!important}#bcut-welcome-back{margin-top:22px}' +
+      '@media(min-width:992px){#bcd-board,#bcd-rows{margin:20px}#bcd-hero{height:600px}#bcd-hero .hc{padding:0 40px 40px}#bcd-body{padding:0 40px}#bcd-rows{padding:0 40px 20px}.bcd-t{font-size:60px}.bcd-l{font-size:17px;max-width:560px}.bcd-b1,.bcd-b2{max-width:460px}.bcd-pv{grid-template-columns:repeat(3,200px);gap:12px}.bcd-ep .th{width:210px}.bcd-pc{flex-basis:150px}.bcd-pc img{width:150px;height:210px}.bcd-tp{flex-basis:210px;height:200px}.bcd-tp b{font-size:170px}.bcd-tp img{width:132px;height:184px}}';
 
     function play() { var x = $('.work-playnow') || $('#work-play'); if (x) x.click(); }
     var heroEl = el('<section id="bcd-hero">' + hero.map(function (u, i) { return '<div class="f" style="background-image:url(\'' + u + '\');animation-delay:' + (i * 5) + 's"></div>'; }).join('') +
@@ -113,13 +113,10 @@
 
     // 모든 조각을 만든 뒤에만 기존 영역을 숨긴다
     document.head.appendChild(el('<style id="bcd-css">' + css + '</style>'));
-    document.body.classList.add('bcd-on');
-    wrap.insertBefore(heroEl, tab);
+    var board = el('<div id="bcd-board"></div>'); board.appendChild(heroEl); board.appendChild(el('<div id="bcd-body">' + pv + ch + cast + '</div>'));
+    box.insertBefore(board, box.firstElementChild);
     $('.bcd-b1', heroEl).onclick = play;
-    box.insertBefore(el('<div id="bcd-body">' + pv + ch + cast + '</div>'), box.firstElementChild);
     box.appendChild(el('<div id="bcd-rows">' + rows + '</div>'));
-    var st = el('<div id="bcd-sticky"><button class="p" type="button">' + mainLabel + ' · ' + coin + '코인</button>' + (P ? '<a class="s" href="/work/' + P.id + '">' + (P.video ? '영상판' : '사진판') + ' ↗</a>' : '') + '</div>');
-    document.body.appendChild(st); $('.p', st).onclick = play;
 
     if (slots.length) {
       var lb = el('<div id="bcd-lb"><div class="tp"><span class="c"></span><button type="button" aria-label="닫기">×</button></div><div class="st"><img alt=""></div><div class="bt"><button type="button" class="pv">‹ 이전</button><button type="button" class="z">원본 크기로 보기</button><button type="button" class="nx">다음 ›</button></div></div>');

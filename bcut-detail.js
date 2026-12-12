@@ -9,6 +9,7 @@
   function clean(s) { return String(s || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim(); }
   function mmss(sec) { sec = +sec || 0; return Math.floor(sec / 60) + '분 ' + (sec % 60) + '초'; }
   function img(w) { var u = w && w.officialImg || ''; try { return new URL(u, BASE + '/').href; } catch (e) { return ''; } }
+  function fb(w) { var u = w && w.img || ''; try { u = new URL(u, BASE + '/').href; } catch (e) { u = ''; } return u ? ' data-fb="' + esc(u) + '" onerror="this.onerror=null;this.src=this.getAttribute(\'data-fb\')"' : ''; }
   function kstToday() { var d = new Date(Date.now() + 9 * 3600e3); return d.toISOString().slice(0, 10); }
   function getJSON(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
   function getFacts() {
@@ -105,9 +106,9 @@
     var rM = list(function (x) { return (x.models || []).indexOf(model) >= 0; });
     var rP = photog ? list(function (x) { return x.photo === photog && (x.models || []).indexOf(model) < 0; }) : [];
     var t10 = ranking.slice(0, 10).filter(function (k) { return works[k] && img(works[k]); });
-    function poster(k, sub) { var x = works[k]; return '<a class="bcd-pc" href="/work/' + k + '"><img src="' + img(x) + '" loading="lazy" alt=""><span>' + esc(clean(x.title)) + '</span>' + (sub ? '<em>' + esc(sub) + '</em>' : '') + '</a>'; }
+    function poster(k, sub) { var x = works[k]; return '<a class="bcd-pc" href="/work/' + k + '"><img src="' + img(x) + '"' + fb(x) + ' loading="lazy" alt=""><span>' + esc(clean(x.title)) + '</span>' + (sub ? '<em>' + esc(sub) + '</em>' : '') + '</a>'; }
     var rows = (rM.length ? '<section class="bcd-sec"><h2>' + esc(model) + '의 다른 화보</h2><div class="bcd-row">' + rM.map(function (k) { return poster(k, works[k].pub.slice(5).replace('-', '.') + ' 공개'); }).join('') + '</div></section>' : '') +
-      (t10.length ? '<section class="bcd-sec"><h2>지금 B컷 TOP 10<small>' + esc(wk.label || '') + (wk.asOf ? ' · ' + esc(wk.asOf) + ' 기준' : '') + '</small></h2><div class="bcd-row">' + t10.map(function (k, i) { return '<a class="bcd-tp" href="/work/' + k + '"><b>' + (i + 1) + '</b><img src="' + img(works[k]) + '" alt=""></a>'; }).join('') + '</div></section>' : '') +
+      (t10.length ? '<section class="bcd-sec"><h2>지금 B컷 TOP 10<small>' + esc(wk.label || '') + (wk.asOf ? ' · ' + esc(wk.asOf) + ' 기준' : '') + '</small></h2><div class="bcd-row">' + t10.map(function (k, i) { return '<a class="bcd-tp" href="/work/' + k + '"><b>' + (i + 1) + '</b><img src="' + img(works[k]) + '"' + fb(works[k]) + ' alt=""></a>'; }).join('') + '</div></section>' : '') +
       (rP.length ? '<section class="bcd-sec"><h2>' + esc(photog) + ' 작가의 다른 화보</h2><div class="bcd-row">' + rP.map(function (k) { return poster(k, (works[k].models || []).join(', ')); }).join('') + '</div></section>' : '');
 
     // 모든 조각을 만든 뒤에만 기존 영역을 숨긴다

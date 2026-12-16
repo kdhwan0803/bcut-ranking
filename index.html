@@ -428,16 +428,45 @@ if(!window.BCUT_ANALYTICS_DISABLED){
 <script src="./support.js" defer></script>
 <script src="./thumbnail-fallback.js" defer></script>
 <!-- OneSignal 웹푸시 -->
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
+/* 미동의 방문자에게는 버튼을 누르기 전까지 SDK 자체를 로드하지 않는다.
+   기존 허용 기기의 구독 동기화와 태그 처리는 유지한다. */
 window.OneSignalDeferred=window.OneSignalDeferred||[];
-OneSignalDeferred.push(async function(OneSignal){
-  try{
-    await OneSignal.init({appId:"984bf306-96e9-4162-8845-a63ac1b30869",allowLocalhostAsSecureOrigin:true});
-    /* 관심 없던 신규 방문자에게도 한 번은 알림 동의 슬라이드 노출(브라우저당 1회) */
-    setTimeout(function(){try{if(!localStorage.getItem('bcut_os_asked')){localStorage.setItem('bcut_os_asked','1');OneSignal.Slidedown.promptPush();}}catch(e){}},12000);
-  }catch(e){}
-});
+(function(){
+  let ready;
+  function loadPush(){
+    if(ready)return ready;
+    ready=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
+      script.onerror=()=>{script.remove();reject(new Error('OneSignal unavailable'));};
+      const init=async function(OS){
+        try{
+          await OS.init({appId:"984bf306-96e9-4162-8845-a63ac1b30869",allowLocalhostAsSecureOrigin:true,
+            promptOptions:{slidedown:{prompts:[{type:'push',autoPrompt:false,text:{actionMessage:'맥심 B컷 신작과 주간 랭킹 소식을 받아보세요.',acceptButton:'신작 알림 받기',cancelButton:'나중에'}}]}}});
+          resolve(OS);
+        }catch(err){reject(err);}
+      };
+      window.OneSignalDeferred.unshift(init);
+      script.addEventListener('error',()=>{const q=window.OneSignalDeferred,i=q.indexOf(init);if(i>=0)q.splice(i,1);ready=null;});
+      document.head.appendChild(script);
+    });
+    return ready;
+  }
+  let pending=false;
+  window.bcutRequestPush=async function(showMessage){
+    if(pending)return;
+    if(!window.Notification){showMessage('이 브라우저는 웹 알림을 지원하지 않아요.');return;}
+    pending=true;
+    try{
+      const OS=await loadPush();
+      if(OS.Slidedown?.promptPush)await OS.Slidedown.promptPush();
+      else await OS.Notifications.requestPermission();
+    }catch(_){showMessage('알림 설정을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');}
+    finally{pending=false;}
+  };
+  if(window.Notification?.permission==='granted')loadPush().catch(()=>{});
+})();
 </script>
 <style>
 .paid-picks-refresh{margin-top:12px;padding:9px 15px;border:1px solid var(--line);border-radius:999px;background:var(--bg1);color:var(--txt);font:700 12px Pretendard,sans-serif;cursor:pointer}
@@ -1564,6 +1593,15 @@ html[data-theme="light"] .work-dialog .work-intensity-pilot{--intensity-1:#64748
       <button onClick="{{ toggleTheme }}" title="{{ themeLabel }}" aria-label="{{ themeLabel }}" style="display:flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background-color:var(--w1);color:var(--txt);font-size:12.5px;font-weight:700;line-height:1;cursor:pointer;flex:0 0 auto;white-space:nowrap"><span style="font-size:14px;line-height:1">{{ themeIcon }}</span>{{ themeName }}</button>
       <a href="https://bcut.maximkorea.net" target="_blank" style="background:var(--acc);color:#fff;font-size:13px;font-weight:800;padding:9px 18px;border-radius:6px;white-space:nowrap">B컷 바로가기</a>
     </div>
+    <sc-if value="{{ pushHint }}" hint-placeholder-val="{{ false }}">
+      <div data-push-hint="true" style="background:var(--bg1);border-top:1px solid var(--line)">
+        <div style="max-width:1360px;margin:0 auto;padding:0 {{ padX }};display:flex;align-items:center;gap:8px;height:40px">
+          <span style="font-size:13px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">신작과 주간 랭킹</span>
+          <button type="button" onClick="{{ acceptPushHint }}" style="font-size:13px;font-weight:800;cursor:pointer;background:var(--acc);color:white;border:0;border-radius:7px;padding:0 12px;height:34px;white-space:nowrap">신작 알림 받기</button>
+          <button type="button" aria-label="알림 안내 닫기" onClick="{{ hidePushHint }}" style="border:0;background:transparent;color:var(--txt);width:38px;height:40px;font-size:17px;cursor:pointer">✕</button>
+        </div>
+      </div>
+    </sc-if>
     <div style="display:{{ noticeShow }};background:linear-gradient(90deg,rgba(230,0,18,.3),rgba(230,0,18,.08));border-top:1px solid rgba(230,0,18,.22)">
       <div style="max-width:1360px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px {{ padX }}">
         <span style="font-size:10px;font-weight:900;letter-spacing:1px;padding:3px 8px;border-radius:4px;background:var(--acc);color:#fff;flex:0 0 auto">NEW</span>
@@ -2367,7 +2405,7 @@ html[data-theme="light"] .work-dialog .work-intensity-pilot{--intensity-1:#64748
           <div style="font-size:13.5px;color:var(--mut);margin-top:6px;line-height:1.55">월요일마다 새 주간 랭킹과 신작 화보를 가장 먼저. 알림으로 받아보세요.</div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;flex:0 0 auto">
-          <button onClick="{{ promptPush }}" style="display:inline-flex;align-items:center;gap:7px;background:var(--acc);color:#fff;border:0;font-weight:800;font-size:14.5px;padding:14px 22px;border-radius:9px;cursor:pointer;white-space:nowrap;box-shadow:0 8px 20px rgba(230,0,18,.26)" style-hover="filter:brightness(1.08)">🔔 알림 받기</button>
+          <button onClick="{{ promptPush }}" style="display:inline-flex;align-items:center;gap:7px;background:var(--acc);color:#fff;border:0;font-weight:800;font-size:14.5px;padding:14px 22px;border-radius:9px;cursor:pointer;white-space:nowrap;box-shadow:0 8px 20px rgba(230,0,18,.26)" style-hover="filter:brightness(1.08)">신작 알림 받기</button>
           <span style="display:{{ kakaoShow }}"><a href="{{ kakaoUrl }}" target="_blank" rel="noopener" onClick="{{ trackKakao }}" style="display:inline-flex;align-items:center;background:#fee500;color:#191600;font-weight:800;font-size:14.5px;padding:14px 22px;border-radius:9px;white-space:nowrap">카톡으로 받기</a></span>
         </div>
       </div>
@@ -2785,26 +2823,6 @@ html[data-theme="light"] .work-dialog .work-intensity-pilot{--intensity-1:#64748
     </div>
   </sc-if>
 
-  <sc-if value="{{ popup }}" hint-placeholder-val="{{ false }}">
-    <div onClick="{{ popupClose }}" style="position:fixed;inset:0;z-index:260;background:rgba(4,4,6,.7);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px">
-      <div onClick="{{ stop }}" style="position:relative;width:100%;max-width:360px;background:var(--bg1);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.6);animation:fadeUp .24s ease">
-        <button onClick="{{ popupClose }}" aria-label="닫기" style="position:absolute;top:10px;right:10px;z-index:2;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;border:0;font-size:13px;cursor:pointer">✕</button>
-        <a href="{{ popup.link }}" target="_blank" style="display:block;position:relative;padding-top:12px">
-          <span style="position:absolute;top:22px;left:calc(15% + 10px);z-index:1;display:inline-flex;align-items:center;padding:8px 13px;border:1px solid rgba(255,255,255,.85);border-radius:999px;background:#fff3df;color:#171717;font-size:12px;font-weight:800;letter-spacing:.02em;line-height:1.2;box-shadow:0 3px 12px rgba(0,0,0,.18);pointer-events:none">B컷 추천작</span>
-          <img src="{{ popup.img }}" alt="{{ popup.title }}" style="width:70%;margin:0 auto;display:block;max-height:calc(70vh - 134px);max-height:calc(70dvh - 134px);object-fit:contain">
-        </a>
-        <div style="padding:16px 18px 4px;display:{{ popup.bodyShow }}">
-          <div style="font-size:15.5px;font-weight:800;line-height:1.4">{{ popup.title }}</div>
-          <div style="font-size:13px;color:var(--mut);margin-top:7px;line-height:1.75;white-space:pre-line;display:{{ popup.subShow }}">{{ popup.sub }}</div>
-        </div>
-        <div style="display:flex;border-top:1px solid var(--line);margin-top:14px">
-          <button onClick="{{ popupToday }}" style="flex:1;border:0;background:transparent;color:var(--mut);padding:14px;font-size:13px;font-weight:700;cursor:pointer;border-right:1px solid var(--line)" style-hover="background:var(--w1)">오늘 하루 보지 않기</button>
-          <button onClick="{{ popupClose }}" style="flex:1;border:0;background:transparent;color:var(--txt);padding:14px;font-size:13px;font-weight:700;cursor:pointer" style-hover="background:var(--w1)">닫기</button>
-        </div>
-      </div>
-    </div>
-  </sc-if>
-
   <sc-if value="{{ gate }}" hint-placeholder-val="{{ false }}">
     <div style="position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(5,5,8,.72);backdrop-filter:blur(20px)">
       <div style="max-width:380px;width:100%;background:var(--bg1);border:1px solid var(--line);border-radius:16px;padding:34px 28px 26px;text-align:center;animation:fadeUp .3s ease">
@@ -3011,7 +3029,7 @@ class Component extends DCLogic {
     const crossed=date=>{const at=new Date(date).getTime();return at>previous&&at<=now;};
     const countdown=(D.timesales||[]).some(sale=>sale&&sale.id&&D.works?.[sale.id]&&sale.end&&new Date(sale.end).getTime()>previous);
     const packageBoundary=(D.packages||[]).some(pack=>pack?.end&&crossed(pack.end));
-    const popupBoundary=!this._admin&&!this.state.popupClosed&&(D.popups||[]).some(popup=>{
+    const popupBoundary=!this._admin&&(D.popups||[]).some(popup=>{
       if(!popup?.img||popup.enabled===false)return false;
       let hiddenUntil=0;try{hiddenUntil=Number(localStorage.getItem('bcut_popup_hide_'+(popup.id||'')))||0;}catch(_){}
       return crossed(popup.start)||crossed(popup.end)||(hiddenUntil>previous&&hiddenUntil<=now);
@@ -3240,6 +3258,10 @@ class Component extends DCLogic {
   }
   openWork(id,experiment=null,browse=null){try{const a=[id].concat(this.state.recent.filter(x=>x!==id)).slice(0,12);localStorage.setItem('bcut_recent',JSON.stringify(a));this.setState({recent:a});}catch(e){}
     if(!this.state.modal)this._modalReturn=this.rememberList();
+    if(!this._admin&&this.state.age&&this.state.D?.works?.[id]){
+      if(!this._pushViews)this._pushViews=new Set();
+      if(this._pushViews.size<2)this._pushViews.add(String(id));
+    }
     this.hit(id);
     if(browse&&(browse.work_id!==String(id)||!window.BCUTCatalogueUI.modelNames(this.state.D?.works?.[id]?.models).includes(browse.model)))browse=null;
     this.setState({modal:{kind:'work',id,experiment,browse}});document.body.style.overflow='hidden';
@@ -3433,6 +3455,29 @@ class Component extends DCLogic {
     const _seen={};
     let auto=news.concat(out).filter(o=>{if(!o.id)return true;if(_seen[o.id])return false;_seen[o.id]=1;return true;});
     if(this._admin)return manual.concat(auto).slice(0,8);
+    /* 기존 추천작 편성은 팝업 대신 배너 한 칸으로 표시한다. 같은 작품은 한 번만. */
+    const now=Date.now();
+    const pick=(D.popups||[]).find(p=>{
+      if(!p?.img||!p.link||p.enabled===false)return false;
+      if((p.start&&new Date(p.start).getTime()>now)||(p.end&&new Date(p.end).getTime()<=now))return false;
+      try{if(now<Number(localStorage.getItem('bcut_popup_hide_'+(p.id||''))))return false;}catch(_){}
+      return true;
+    });
+    if(pick&&manual.length<8){
+      const dest=url=>String(url||'').split(/[?#]/)[0].replace(/\/$/,'');
+      const same=x=>dest(x.link)===dest(pick.link);
+      const slide=auto.find(same);
+      auto=auto.filter(x=>!same(x));
+      if(!manual.some(same)){
+        const id=dest(pick.link).match(/^https:\/\/bcut\.maximkorea\.net\/work\/(\d+)$/)?.[1];
+        const w=id&&W[id];
+        if(slide||!id||(w&&!w.nb&&w.pub&&w.pub<=t)){
+          const item=slide||(w?{id,img:w.img,bg:w.wide||w.img,title:this.splitTitle(w.title||id).name,sub:(w.models||[]).join(' & ')}:
+            {manual:true,id:'',bg:pick.img,title:pick.title||'B컷 추천작'});
+          manual.push({...item,link:pick.link,mark:'추천',eyebrow:'B컷 추천작',stats:[]});
+        }
+      }
+    }
     const cap=Math.max(0,8-manual.length);
     auto=auto.slice(0,cap);
     let _s=(this._shuffleSeed||(this._shuffleSeed=(Math.floor(Math.random()*4294967296))>>>0))>>>0;
@@ -3452,19 +3497,19 @@ class Component extends DCLogic {
         setAdult:()=>{try{localStorage.setItem('bcut_age','adult');}catch(e){}this.setState({age:'adult'});},
         setMinor:()=>{try{localStorage.setItem('bcut_age','minor');}catch(e){}this.setState({age:'minor'});},
         openGate:()=>this.setState({age:''}),stop:e=>e.stopPropagation(),trackRankCta:()=>{try{track('rank_cta_click',{location:'after_ranking'});}catch(e){}},
-        promptPush:()=>{try{track('push_subscribe_click',{loc:'weekly_hook'});}catch(e){}
+        promptPush:source=>{try{track('push_subscribe_click',{loc:source==='header_hint'?'header_hint':'weekly_hook'});}catch(e){}
           var _toast=function(msg){try{var t=document.createElement('div');t.textContent=msg;t.style.cssText='position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:9999;background:rgba(20,20,24,.96);color:#fff;font-size:13.5px;font-weight:700;padding:13px 20px;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.45);max-width:88%;text-align:center;line-height:1.5;opacity:0;transition:opacity .25s';document.body.appendChild(t);requestAnimationFrame(function(){t.style.opacity='1';});setTimeout(function(){t.style.opacity='0';setTimeout(function(){try{t.remove();}catch(e){}},320);},3400);}catch(e){}};
           var perm='default';try{perm=(window.Notification&&Notification.permission)||'default';}catch(e){}
           if(perm==='granted'){_toast('이미 알림을 받고 있어요 ✓ 매주 새 랭킹을 보내드릴게요');return;}
           if(perm==='denied'){_toast('브라우저에서 알림이 차단돼 있어요. 주소창 자물쇠 🔒 → 알림 → 허용으로 바꿔주세요');return;}
-          try{window.OneSignalDeferred=window.OneSignalDeferred||[];window.OneSignalDeferred.push(function(OS){try{if(OS&&OS.Slidedown&&OS.Slidedown.promptPush){OS.Slidedown.promptPush();}else if(OS&&OS.Notifications&&OS.Notifications.requestPermission){OS.Notifications.requestPermission();}}catch(e){}});}catch(e){}},
+          window.bcutRequestPush(_toast);},
         trackKakao:()=>{try{track('kakao_subscribe_click',{loc:'weekly_hook'});}catch(e){}},
         toggleTheme:()=>this.toggleTheme(),themeIcon:'☾',themeName:'다크',themeLabel:'다크 모드로 바꾸기',chips:[],qmenu:[],rows:[],modelCards:[],timeline:[],spot:{stats:[]},slides:[],spotDots:[],spotShow:'none',champs:[],champX:'translateX(0%)',champSlideW:'100%',champGap:'0px',champAspect:'16/10',champPrevShow:'none',champNextShow:'none',champPrev:()=>{},champNext:()=>{},champTS:()=>{},champTE:()=>{},promoX:'translateX(0%)',promoDots:[],promoDotsShow:'none',promoTS:()=>{},promoTE:()=>{},
         slideW:'86%',slideGap:'6px',caroPad:'0',caroH:'250px',caroTitle:'32px',thumbH:'206px',thumbRight:'36px',caroTextMax:'60%',trackX:'translateX(0%)',trackDur:'.7s',spotNum:'01',spotTotal:'01',spotPct:'100%',
         ev:{show:'none',items:[],clock:[]},
         recent:[],wishes:[],timesales:[],packages:[],promos:[],subs:[],nexts:[],results:[],
         creators:[],creatorWorks:[],mdChips:[],mdCards:[],mdWorks:[],mdSelName:'',mdSelCount:'',mdSelImg:'',mdAllHref:'#/models',mdAllLabel:'전체 모델 →',mdAll:()=>{},mdSearchShow:'none',mdSearchHint:'',mdCardMoreShow:'none',mdCardMoreLabel:'',mdSelWrapShow:'block',onMq:()=>{},mdCardMore:()=>{},hof:[],upcoming:[],periods:[],filters:[],sorts:[],
-        feat:{works:[]},modal:null,popup:null,
+        feat:{works:[]},modal:null,pushHint:false,
         recentShow:'none',wishShow:'none',tsShow:'none',pkgShow:'none',promoShow:'none',subShow:'none',
         nextShow:'none',recentNewShow:'none',recentNew:[],featShow:'none',crShow:'none',mdShow:'none',kakaoShow:'none',hofShow:'none',
         ddayShow:'none',moreShow:'none',crMoreShow:'none',mdMoreShow:'none',noticeShow:'none',upcomingShow:'none',
@@ -3535,14 +3580,14 @@ class Component extends DCLogic {
       stop:e=>e.stopPropagation(),
       trackRankCta:()=>{try{track('rank_cta_click',{location:'after_ranking'});}catch(e){}},
       trackKakao:()=>{try{track('kakao_subscribe_click',{loc:'weekly_hook'});}catch(e){}},
-      promptPush:()=>{try{track('push_subscribe_click',{loc:'weekly_hook'});}catch(e){}
+      promptPush:source=>{try{track('push_subscribe_click',{loc:source==='header_hint'?'header_hint':'weekly_hook'});}catch(e){}
         var _toast=function(msg){try{var t=document.createElement('div');t.textContent=msg;t.style.cssText='position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:9999;background:rgba(20,20,24,.96);color:#fff;font-size:13.5px;font-weight:700;padding:13px 20px;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.45);max-width:88%;text-align:center;line-height:1.5;opacity:0;transition:opacity .25s';document.body.appendChild(t);requestAnimationFrame(function(){t.style.opacity='1';});setTimeout(function(){t.style.opacity='0';setTimeout(function(){try{t.remove();}catch(e){}},320);},3400);}catch(e){}};
         var perm='default';try{perm=(window.Notification&&Notification.permission)||'default';}catch(e){}
         if(perm==='granted'){_toast('이미 알림을 받고 있어요 ✓ 매주 새 랭킹을 보내드릴게요');return;}
         if(perm==='denied'){_toast('브라우저에서 알림이 차단돼 있어요. 주소창 자물쇠 🔒 → 알림 → 허용으로 바꿔주세요');return;}
-        try{window.OneSignalDeferred=window.OneSignalDeferred||[];window.OneSignalDeferred.push(function(OS){try{if(OS&&OS.Slidedown&&OS.Slidedown.promptPush){OS.Slidedown.promptPush();}else if(OS&&OS.Notifications&&OS.Notifications.requestPermission){OS.Notifications.requestPermission();}}catch(e){}});}catch(e){}},
+        window.bcutRequestPush(_toast);},
       closeModal:()=>this.close(),modal:null,
-      popup:null,popupClose:()=>{},popupToday:()=>{},
+      pushHint:false,
       ev:{show:'none',items:[],clock:[]},
       bootShow:!D&&S.age!=='',
       bootBarShow:S.err?'none':'block',
@@ -3681,6 +3726,19 @@ class Component extends DCLogic {
         base.noticeText=(lastWk.label||'새 주차')+' 랭킹이 새로 나왔어요.';
         base.noticeClose=()=>{try{localStorage.setItem('bcut_notice_hide',key);}catch(e){}
           this._noticeHide=key;this.setState({noticeGone:true});};
+      }
+    }
+    /* 두 작품을 탐색한 뒤에만 기존 공지 한 줄을 교체한다. 자동 권한 요청 없음. */
+    if(!this._admin&&S.age&&!S.modal&&!S.navMore&&!S.pushHintGone&&this._pushViews?.size>=2&&window.Notification?.permission==='default'){
+      let asked=true;
+      try{asked=!!localStorage.getItem('bcut_os_asked');}catch(_){}
+      if(!asked){
+        base.pushHint=true;base.noticeShow='none';base.stickyTop='105px';
+        base.hidePushHint=()=>{
+          try{localStorage.setItem('bcut_os_asked','1');}catch(_){}
+          this.setState({pushHintGone:true});
+        };
+        base.acceptPushHint=()=>{base.hidePushHint();base.promptPush('header_hint');};
       }
     }
     base.rankHeading=(isMonth?'월간':'주간')+' '+(isM?'모델':'화보')+' 랭킹';
@@ -4302,25 +4360,6 @@ class Component extends DCLogic {
     /* ── 이벤트 시퀀스 ── */
     base.ev=this.buildEvent(W,today,S);
 
-    /* 팝업 (관리자 미리보기에선 숨김) */
-    if(!S.popupClosed&&!this._admin){
-      const now=Date.now();
-      const cand=(D.popups||[]).filter(p=>{
-        if(!p||!p.img||p.enabled===false)return false;
-        if(p.start&&new Date(p.start).getTime()>now)return false;
-        if(p.end&&new Date(p.end).getTime()<=now)return false;
-        try{const v=localStorage.getItem('bcut_popup_hide_'+(p.id||''));if(v&&now<+v)return false;}catch(e){}
-        return true;});
-      const p=cand[0];
-      if(p){base.popup={img:p.img,link:p.link||'https://bcut.maximkorea.net',
-        title:p.title||'',sub:p.sub||'',
-        bodyShow:p.title?'block':'none',subShow:p.sub?'block':'none'};
-        base.popupClose=()=>this.setState({popupClosed:true});
-        base.popupToday=()=>{try{const e=new Date();e.setHours(23,59,59,999);
-          localStorage.setItem('bcut_popup_hide_'+(p.id||''),String(e.getTime()));}catch(err){}
-          this.setState({popupClosed:true});};}
-    }
-
     this.syncUrl();
 
     /* 모달 */
@@ -4643,7 +4682,7 @@ class Component extends DCLogic {
     base.gacha=()=>this.gacha();
     base.gachaShow=(this.state.view==='home'||!this.state.view)?'inline-flex':'none';
     base.risingShow=base.risingShow||'none';base.rising=base.rising||[];
-    if(window.BCUTMeasurement)window.BCUTMeasurement.setBlocked(!!base.gate||!!base.modal||!!base.popup||!['home','new'].includes(V));
+    if(window.BCUTMeasurement)window.BCUTMeasurement.setBlocked(!!base.gate||!!base.modal||!['home','new'].includes(V));
     return visibleCatalogueSections(Object.assign(base,themeVals));
   }
 }

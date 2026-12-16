@@ -1276,6 +1276,9 @@ select,input,button{font-family:inherit}
 .primary-nav a[aria-current="page"]{color:var(--acc);background:var(--w1)}
 .primary-nav a:hover{color:var(--acc)}
 .quick-nav{display:none}
+/* 순위표는 고정 헤더 및 모바일 메뉴 바로 아래에 정렬한다. */
+#ranking{scroll-margin-top:calc(var(--ranking-top,105px) + 12px)}
+@media(max-width:1099px){#ranking{scroll-margin-top:calc(var(--ranking-top,105px) + 76px)}}
 .nav-more-trigger{font:inherit;background:transparent;border:0;cursor:pointer;color:var(--t2);padding:0}
 .nav-more-dots{font-size:22px;letter-spacing:2px;line-height:25px}
 .nav-dismiss{position:fixed;inset:0;border:0;background:transparent;z-index:65;cursor:default}
@@ -1588,7 +1591,7 @@ html[data-theme="light"] .work-dialog .work-intensity-pilot{--intensity-1:#64748
         <span class="hdrTag" style="font-size:10.5px;font-weight:800;letter-spacing:3.2px;color:var(--mut);padding-left:8px">MAXIM</span>
         <span class="hdrTag" style="font-size:10.5px;font-weight:800;letter-spacing:3.2px;color:var(--acc2);padding-left:9px;border-left:1px solid var(--w5)">RANKING</span>
       </a>
-      <nav id="hdrNav" class="primary-nav" aria-label="주요 메뉴" style="gap:2px;margin-left:8px;display:{{ navShow }}"><sc-for list="{{ desktopMenu }}" as="c" hint-placeholder-count="0"><a href="{{ c.href }}" aria-current="{{ c.current }}">{{ c.label }}</a></sc-for></nav>
+      <nav id="hdrNav" class="primary-nav" aria-label="주요 메뉴" style="gap:2px;margin-left:8px;display:{{ navShow }}"><sc-for list="{{ desktopMenu }}" as="c" hint-placeholder-count="0"><a href="{{ c.href }}" onClick="{{ c.jump }}" aria-current="{{ c.current }}">{{ c.label }}</a></sc-for></nav>
       <div style="flex:1"></div>
       <button onClick="{{ toggleTheme }}" title="{{ themeLabel }}" aria-label="{{ themeLabel }}" style="display:flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background-color:var(--w1);color:var(--txt);font-size:12.5px;font-weight:700;line-height:1;cursor:pointer;flex:0 0 auto;white-space:nowrap"><span style="font-size:14px;line-height:1">{{ themeIcon }}</span>{{ themeName }}</button>
       <a href="https://bcut.maximkorea.net" target="_blank" style="background:var(--acc);color:#fff;font-size:13px;font-weight:800;padding:9px 18px;border-radius:6px;white-space:nowrap">B컷 바로가기</a>
@@ -1707,7 +1710,7 @@ html[data-theme="light"] .work-dialog .work-intensity-pilot{--intensity-1:#64748
   <div class="quick-nav" style="position:sticky;z-index:70;top:{{ stickyTop }};background:var(--bg0);padding:10px 0 12px;border-bottom:1px solid var(--line)">
     <div class="qmenu" style="max-width:1360px;margin:0 auto;padding:0 {{ padX }}">
       <sc-for list="{{ qmenu }}" as="c" hint-placeholder-count="4">
-        <a href="{{ c.href }}" class="qItem" aria-current="{{ c.current }}">
+        <a href="{{ c.href }}" class="qItem" onClick="{{ c.jump }}" aria-current="{{ c.current }}">
           <span class="qIcon" style="background:{{ c.iconBg }};border:1px solid {{ c.iconBd }}"><i style="-webkit-mask-image:{{ c.mask }};mask-image:{{ c.mask }};background-color:{{ c.iconFg }}"></i></span>
           <span class="qLabel" style="color:{{ c.labelColor }}">{{ c.label }}</span>
         </a>
@@ -1771,7 +1774,7 @@ html[data-theme="light"] .work-dialog .work-intensity-pilot{--intensity-1:#64748
     </sc-if>
 
     <sc-if value="{{ sectionVisible.rankingShow }}" hint-placeholder-val="{{ false }}">
-<section id="ranking" style="display:{{ rankingShow }}">
+<section id="ranking" tabindex="-1" aria-labelledby="ranking-title" style="display:{{ rankingShow }};--ranking-top:{{ stickyTop }}">
      <div style="background:var(--rankBandBg);border:1px solid var(--rankBandLine);border-radius:20px;padding:22px 18px 24px;box-shadow:var(--rankBandSh)">
       <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px">
         <div style="display:flex;align-items:flex-start;gap:13px">
@@ -1779,7 +1782,7 @@ html[data-theme="light"] .work-dialog .work-intensity-pilot{--intensity-1:#64748
           <div>
           <div style="font-size:10.5px;font-weight:800;letter-spacing:2.4px;color:var(--acc2);margin-bottom:7px">{{ rankEyebrow }}</div>
           <div style="display:flex;align-items:center;gap:10px">
-            <h2 style="font-size:27px;font-weight:900;letter-spacing:-1px">{{ rankHeading }}</h2>
+            <h2 id="ranking-title" style="font-size:27px;font-weight:900;letter-spacing:-1px">{{ rankHeading }}</h2>
             <button onClick="{{ toggleHelp }}" aria-label="점수 안내" style="width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--w2);color:var(--mut);font-size:12px;font-weight:800;cursor:pointer;flex:0 0 auto" style-hover="color:var(--txt);border-color:var(--w5)">?</button>
           </div>
           <div style="font-size:12.5px;color:var(--mut);margin-top:6px">{{ rankSubline }}</div>
@@ -2933,6 +2936,7 @@ class Component extends DCLogic {
     this._pendingList=window.BCUTListMemory.restore(history.state?.bcutList,this.listURL());
     if(this._pendingList){const requestedSort=new URLSearchParams(location.search).get('sort');this._pendingList.values.sort=['random','latest','popular'].includes(requestedSort)?requestedSort:'random';}
     if(this._pendingList){this._qWeek=this._pendingList.values.wi;this.setState({...this._pendingList.values,navMore:false});}
+    else if(location.hash==='#ranking')this._pendingList={ranking:true};
     this._leaveList=()=>this.rememberList();
     window.addEventListener('pagehide',this._leaveList);
     this._listLink=event=>{const link=event.target.closest?.('a[href]');if(link&&!event.defaultPrevented&&event.button===0)this.rememberList();};
@@ -2958,13 +2962,20 @@ class Component extends DCLogic {
   }
   restoreHistoryList(){
     const saved=window.BCUTListMemory.restore(history.state?.bcutList,this.listURL());
-    this._pendingList=saved||{values:{view:this.viewFromHash()},y:0,focus:'',extraOpen:false};
+    this._pendingList=saved||{values:{view:this.viewFromHash()},y:0,focus:'',extraOpen:false,ranking:location.hash==='#ranking'};
     this.setState({...this._pendingList.values,navMore:false});
   }
   restoreListDOM(){
     if(!this.state.D||!this._pendingList||this._listFrame)return;
     this._listFrame=requestAnimationFrame(()=>{this._listFrame=null;const saved=this._pendingList;if(!saved||this.state.modal)return;
-      this._pendingList=null;const extra=document.querySelector('.search-extra');if(extra)extra.open=saved.extraOpen;
+      this._pendingList=null;
+      // 검색·신작 등에서 홈으로 전환한 경우 순위표가 DOM에 생긴 다음 이동한다.
+      if(saved.ranking){
+        const target=document.getElementById('ranking');
+        if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'});}
+        return;
+      }
+      const extra=document.querySelector('.search-extra');if(extra)extra.open=saved.extraOpen;
       const focus=saved.focus.startsWith('work:')?document.querySelector('.search-result[data-work-id="'+saved.focus.slice(5)+'"]'):saved.focus==='catalogue-query'?document.getElementById('catalogue-query'):null;
       if(focus)focus.focus({preventScroll:true});window.scrollTo(0,saved.y);
     });
@@ -3162,7 +3173,7 @@ class Component extends DCLogic {
       if(S.searchVideo)q.set('video','1');if(S.searchAdult)q.set('adult','1');
       if(S.searchRelease==='upcoming')q.set('release','upcoming');
       const qs=q.toString();
-      const vh=(S.view&&S.view!=='home')?('#/'+S.view):'';
+      const vh=(S.view&&S.view!=='home')?('#/'+S.view):(location.hash==='#ranking'?'#ranking':'');
       const url=location.pathname+(qs?('?'+qs):'')+vh;
       if(url!==this.listURL())history.replaceState({...history.state},'',url);
     }catch(e){}
@@ -3665,16 +3676,19 @@ class Component extends DCLogic {
       search:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
       wc:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v4h5M4 19v-4h5M9 9v6M9 12h4M13 12h5"/><circle cx="19.4" cy="12" r="1.7" fill="#000" stroke="none"/></svg>'};
     const _mask=s=>'url("data:image/svg+xml,'+encodeURIComponent(s)+'")';
-    base.qmenu=[['#/','home','주간 랭킹'],['#/new','new','신작'],['#/sub','sub','구독'],['#/models','models','모델별'],['#/creators','creators','작가별'],['#/search','search','찾아보기'],['worldcup.html','wc','월드컵']]
+    base.qmenu=[['#ranking','home','주간 랭킹'],['#/new','new','신작'],['#/sub','sub','구독'],['#/models','models','모델별'],['#/creators','creators','작가별'],['#/search','search','찾아보기'],['worldcup.html','wc','월드컵']]
       .map(c=>{const on=(V===c[1]);
         return {href:c[0],label:c[2],mask:_mask(_ic[c[1]]),
           iconBg:on?'var(--acc)':'var(--w1)',iconFg:on?'#fff':'var(--t2)',
           iconBd:on?'var(--acc)':'var(--line)',labelColor:on?'var(--txt)':'var(--t2)'};});
-    const fullMenu=base.qmenu.map(c=>({...c,current:c.href===(V==='home'?'#/':'#/'+V)?'page':'false'}));
+    const fullMenu=base.qmenu.map(c=>({...c,current:c.href===(V==='home'?'#ranking':'#/'+V)?'page':'false'}));
+    // 같은 앵커를 다시 누르면 저장된 이전 위치가 아닌 순위표로 이동한다.
+    const rankMenu=fullMenu.find(c=>c.href==='#ranking');
+    rankMenu.jump=event=>{if(location.hash==='#ranking')base.firstCornerGoRanking(event);};
     const findMenu=href=>fullMenu.find(c=>c.href===href);
-    base.desktopMenu=['#/','#/new','#/models','#/creators','#/sub','#/search','worldcup.html'].map(findMenu).map(c=>({...c,label:c.href==='#/search'?'검색':c.label}));
+    base.desktopMenu=['#ranking','#/new','#/models','#/creators','#/sub','#/search','worldcup.html'].map(findMenu).map(c=>({...c,label:c.href==='#/search'?'검색':c.label}));
     base.moreMenu=['#/creators','#/sub','worldcup.html'].map(findMenu);
-    base.qmenu=[['#/','랭킹'],['#/new','신작'],['#/models','모델'],['#/search','검색']].map(([href,label])=>({...findMenu(href),label}));
+    base.qmenu=[['#ranking','랭킹'],['#/new','신작'],['#/models','모델'],['#/search','검색']].map(([href,label])=>({...findMenu(href),label}));
     base.chips=base.qmenu;
 
     /* 랭킹 */
@@ -4659,7 +4673,7 @@ class Component extends DCLogic {
     // Rotate only the first home corner; ranking order and catalogue data stay unchanged.
     Object.assign(base,{firstCornerBarShow:'none',firstCornerShow:'none',firstCornerKind:'ranking',firstCornerLabel:'주간 랭킹',firstCornerTitle:'',firstCornerSubtitle:'',firstCornerNote:'새로고침이나 다른 화보 보기로 추천을 바꿀 수 있습니다. 상세창을 닫아도 현재 추천은 유지됩니다.',firstCornerCards:[],firstCornerRefresh:()=>{if(!window.BCUTFirstCorner||!window.BCUTFirstCorner.refresh)return;this._firstCornerRecord=window.BCUTFirstCorner.refresh();this._firstCornerPlan=null;this.setState({firstCornerRefreshRevision:(this.state.firstCornerRefreshRevision||0)+1});},firstCornerGoRanking:event=>{
       if(event&&(event.defaultPrevented||event.button>0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey))return;
-      if(event)event.preventDefault();const target=document.getElementById('ranking');if(target)target.scrollIntoView({behavior:window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+      if(event)event.preventDefault();const target=document.getElementById('ranking');if(target){target.focus({preventScroll:true});target.scrollIntoView({behavior:window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}
     }});
     if(inHome&&window.BCUTFirstCorner){try{
       if(!this._firstCornerRecord)this._firstCornerRecord=window.BCUTFirstCorner.resolve();

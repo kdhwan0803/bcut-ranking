@@ -12,7 +12,9 @@
   var carry=[];try{new URLSearchParams(location.search).forEach(function(v,k){if(/^utm_(source|medium|campaign|content|term)$/.test(k))carry.push([k,v]);});}catch(e){}
   document.querySelectorAll('a[data-out]').forEach(function(a){
     if(carry.length){try{var u=new URL(a.href);carry.forEach(function(kv){u.searchParams.set(kv[0],kv[1]);});a.href=u.href;}catch(e){}}
-    a.addEventListener('click',function(){track('bcut_work_outbound',Object.assign({},base,{link_origin:a.getAttribute('data-out'),link_url:a.href,transport_type:'beacon'}));});
+    a.addEventListener('click',function(){track('bcut_work_outbound',Object.assign({},base,{link_origin:a.getAttribute('data-out'),link_url:a.href,transport_type:'beacon'}));
+      /* go_bcut: 랭킹 사이트 → B컷 이동을 모든 페이지에서 같은 이름으로 셉니다(go-bcut.js 참고). */
+      track('go_bcut',Object.assign({},base,{module_id:'work_page_v1',list_id:'work_page',link_origin:'work_page:'+a.getAttribute('data-out'),link_url:a.href.slice(0,100),transport_type:'beacon'}));});
   });
   document.querySelectorAll('a[data-edition-link]').forEach(function(a){
     if(carry.length){try{var u=new URL(a.href,location.href);carry.forEach(function(kv){u.searchParams.set(kv[0],kv[1]);});a.href=u.href;}catch(e){}}

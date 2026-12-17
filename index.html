@@ -117,12 +117,13 @@ window.BCUTWorkPreviews=Object.freeze({
 window.BCUT_ANALYTICS_DISABLED=!/^https?:$/.test(location.protocol)||!['bcutrank.com','www.bcutrank.com','kdhwan0803.github.io'].includes(location.hostname)||/[?&](admin|preview|measure)=1(?:&|$)/.test(location.search)||!!window.IS_ADMIN;
 window.dataLayer=window.dataLayer||[];
 function gtag(){dataLayer.push(arguments);}
-function track(n,p){try{if(!window.BCUT_ANALYTICS_DISABLED&&!window.IS_ADMIN)gtag('event',n,p||{});}catch(e){}}
+function track(n,p){try{if(n==='go_bcut')window.__goBcutAt=Date.now();if(!window.BCUT_ANALYTICS_DISABLED&&!window.IS_ADMIN)gtag('event',n,p||{});}catch(e){}}
 if(!window.BCUT_ANALYTICS_DISABLED){
   gtag('js',new Date());gtag('config','G-0M1DPCT33G');
   var ga=document.createElement('script');ga.async=true;ga.src='https://www.googletagmanager.com/gtag/js?id=G-0M1DPCT33G';document.head.appendChild(ga);
 }
 </script>
+<script src="./go-bcut.js?v=20261217" data-page="home" defer></script>
 <script>
 /* BCUT experiment measurement v1. Public catalogue IDs only; no buyer or revenue data. */
 (function () {

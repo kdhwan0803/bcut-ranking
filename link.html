@@ -966,6 +966,8 @@ function openCommerce(url, meta, mode){
   // noopener의 반환값은 null일 수 있으므로 도착 성공 여부로 해석하지 않습니다.
   window.open(url,'_blank','noopener');
   hubTrack('link_hub_outbound', Object.assign({},meta,{gate_mode:mode}));
+  // go_bcut: 랭킹 사이트 → B컷 이동을 모든 페이지에서 같은 이름으로 셉니다(go-bcut.js 참고).
+  if (meta && meta.destination_host === 'bcut.maximkorea.net') hubTrack('go_bcut', {module_id:'link_hub_v1', list_id:'link', link_origin:'link:'+meta.link_position, work_id:meta.work_id||'', link_url:String(url).slice(0,100), transport_type:'beacon'});
 }
 function bindGate(){
   document.querySelectorAll('[data-gate]').forEach(el=>{

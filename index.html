@@ -247,7 +247,8 @@ if(!window.BCUT_ANALYTICS_DISABLED){
 (() => {
   const featuredNames = {
     '2226': '물이 없는 목욕시간', '2224': 'VIP와의 애프터타임',
-    '2175': 'Real Doll', '2094': '정X범벅', '1910': '어른의 놀이', '2160': 'Nurse'
+    '2175': 'Real Doll', '2094': '정X범벅', '1910': '어른의 놀이', '2160': 'Nurse',
+    '2720': 'Be My Baby', '2721': 'Be My Baby'
   };
   const fold = value => String(value || '').normalize('NFKC').toLocaleLowerCase('ko-KR').replace(/\s+/g, '');
   function title(value, data) {
@@ -260,9 +261,8 @@ if(!window.BCUT_ANALYTICS_DISABLED){
     let name = source
       .replace(/\s*\[X(?:[- ]?level)?[- ]?\d+\]\s*/gi, ' ')
       .replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\u20E3]/gu, '')
-      .replace(/[（(]\s*(?:PHOTO\s*(?:\+|&)\s*VIDEO|VIDEO\s*(?:\+|&)\s*PHOTO)\s*[)）]/gi, '(사진 + 영상)')
-      .replace(/[（(]\s*PHOTO(?:\s*ONLY)?\s*[)）]/gi, '(사진)')
-      .replace(/[（(]\s*VIDEO(?:\s*ONLY)?\s*[)）]/gi, '(영상)')
+      // Edition markers such as (PHOTO), (VIDEO ONLY), [PHOTO+VIDEO] are dropped from card titles (2026-12-18).
+      .replace(/[（(\[]\s*(?:ONLY\s*)?(?:PHOTO|VIDEO)(?:\s*ONLY)?(?:\s*(?:\+|&)\s*(?:PHOTO|VIDEO))?\s*[)）\]]+/gi, ' ')
       .replace(/\s+/g, ' ').trim();
     // A quoted name following a Latin model name is a common catalogue convention.
     const quoted = name.match(/^[A-Za-z][A-Za-z ._-]*\s+['‘]([^'’]+)['’](\s*\([^)]*\))?$/);

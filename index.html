@@ -1838,7 +1838,7 @@ html[data-theme="light"] .work-dialog .work-intensity-pilot{--intensity-1:#64748
               <div style="position:absolute;left:0;right:0;bottom:0;padding:12px 13px 13px;display:flex;align-items:flex-end;gap:9px">
                 <div class="{{ r.rkAnim }}" style="flex:0 0 auto;font-weight:900;line-height:.78;letter-spacing:-3px;font-size:56px;color:{{ r.numColor2 }};text-shadow:0 3px 14px rgba(0,0,0,.75);animation-delay:{{ r.animDelay }}">{{ r.rank }}</div>
                 <div style="min-width:0;flex:1;padding-bottom:5px">
-                  <div class="rank-edition" title="사진판과 영상판 판매를 합산한 순위" style="display:{{ r.edShow }}">사진+영상</div>
+                  <div class="rank-edition" title="{{ r.edTitle }}" style="display:{{ r.edShow }}">{{ r.edLabel }}</div>
                   <div class="rank-model-name" title="{{ r.sub }}">{{ r.sub }}</div>
                   <div class="rank-work-title" title="{{ r.title }}">{{ r.title }}</div>
                 </div>
@@ -1857,7 +1857,7 @@ html[data-theme="light"] .work-dialog .work-intensity-pilot{--intensity-1:#64748
               <div style="position:absolute;left:0;right:0;bottom:0;padding:8px 9px 9px;display:flex;align-items:flex-end;gap:6px">
                 <div class="{{ r.rkAnim }}" style="flex:0 0 auto;font-weight:900;line-height:.78;letter-spacing:-2px;font-size:34px;color:{{ r.numColor2 }};text-shadow:0 2px 10px rgba(0,0,0,.8);animation-delay:{{ r.animDelay }}">{{ r.rank }}</div>
                 <div style="min-width:0;flex:1;padding-bottom:3px">
-                  <div class="rank-edition sm" title="사진판과 영상판 판매를 합산한 순위" style="display:{{ r.edShow }}">사진+영상</div>
+                  <div class="rank-edition sm" title="{{ r.edTitle }}" style="display:{{ r.edShow }}">{{ r.edLabel }}</div>
                   <div class="rank-model-name" title="{{ r.sub }}">{{ r.sub }}</div>
                   <div class="rank-work-title" title="{{ r.title }}">{{ r.title }}</div>
                 </div>
@@ -3811,6 +3811,9 @@ class Component extends DCLogic {
       const w=isM?null:(W[row.id]||{});
       /* 사진/영상 분리 화보는 랭킹에서 합산(대표=사진판) → 랭킹 카드엔 '사진+영상' 배지와 라벨 없는 표지(rankImg) (2026-12-21) */
       let _eds=[];try{_eds=(!isM&&window.BCUTShopping&&this.state.D)?window.BCUTShopping.editions(this.state.D,row.id,this.today()):[];}catch(e){_eds=[];}
+      /* 한 작품 안에 사진+영상이 같이 있는 화보(vid)도 같은 배지 (2026-12-21) */
+      let _edKind='';try{_edKind=(!isM&&window.BCUTShopping)?window.BCUTShopping.editionKind(w):'';}catch(e){}
+      const _edLabel=isM?'':_eds.length>1?'사진+영상':_edKind==='video'?'영상':(w&&w.vid)?'사진+영상':'';
       const best=isM?this.bestMap().m[row.id]:this.bestMap().w[row.id];
       let thr=3,lab='TOP3';if(isM){if(row.rank===1){thr=1;lab='TOP1';}else if(row.rank<=5){thr=5;lab='TOP5';}else{thr=10;lab='TOP10';}}
       const st=this.streak(row.id,wi,thr,isM);
@@ -3823,7 +3826,7 @@ class Component extends DCLogic {
         pts:row.pts.toLocaleString(),ptsLabel:isMonth?'이번 달 포인트':'이번 주 포인트',
         streak:st>=2?(st+'주 연속 '+lab):('이번 '+(isMonth?'달':'주')+' '+lab),
         mvKind:mv.k,
-        edShow:_eds.length>1?'inline-block':'none',
+        edShow:_edLabel?'inline-block':'none',edLabel:_edLabel,edTitle:_eds.length>1?'사진판과 영상판 판매를 합산한 순위':_edLabel==='사진+영상'?'사진과 영상이 함께 들어 있는 화보':'영상 화보',
         mvDescription:(isMonth?'지난달':'지난주')+' 대비 '+(mv.k==='up'?mv.n+'위 상승':mv.k==='down'?mv.n+'위 하락':mv.k==='new'?'새로 진입':'순위 유지'),
         mvLabel:mv.k==='up'?('▲ '+mv.n):mv.k==='down'?('▼ '+mv.n):mv.k==='new'?'NEW':'— 유지',
         mvFg:c[0],mvBg:c[1],form,

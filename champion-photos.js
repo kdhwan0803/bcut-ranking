@@ -40,7 +40,7 @@
     "2491": "center",
     "2452": "center top",
     "2457": "left center",
-    "2445": "center top",
+    "2445": "center 62%",
     "2396": "center top",
     "506": "center 55%",
     "1711": "center top",
@@ -53,10 +53,10 @@
     "1954": "center 5%",
     "2017": "center 40%",
     "2024": "center 45%",
-    "2094": "center top",
+    "2094": "center 45%",
     "2103": "center top",
     "2151": "center top",
-    "2163": "center top",
+    "2163": "center 35%",
     "2226": "center",
     "2267": "center 18%"
   },
@@ -114,7 +114,7 @@
       "origin": "center"
     },
     "2026-08": {
-      "position": "center top",
+      "position": "center 45%",
       "scale": 1,
       "origin": "center top"
     },
@@ -153,7 +153,7 @@
       "origin": "center"
     },
     "1728": {
-      "position": "center top",
+      "position": "center 62%",
       "scale": 1,
       "origin": "center top"
     },

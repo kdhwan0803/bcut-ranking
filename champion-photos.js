@@ -7,7 +7,7 @@
     "2491": "champion-ria-2491-weekly-v2.jpg",
     "2452": "champion-yeha-2452-weekly.jpg",
     "2457": "champion-chaeryeong-2457-weekly.jpg",
-    "2445": "https://i.ibb.co/4gwGv3dG/2445-C-20261020161326-14-opt.webp",
+    "2445": "https://bcutrank.com/assets/ibb/ibb-4gwGv3dG-2445-C-20261020161326-14-opt.webp",
     "2396": "champion-yudi-2396-weekly.jpg",
     "506": "champion-506-weekly.jpg",
     "1711": "champion-1711-weekly.jpg",

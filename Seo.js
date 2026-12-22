@@ -27,7 +27,7 @@
     "@type": "Organization",
     "name": "MAXIM B컷",
     "url": "https://bcutrank.com/",
-    "logo": "https://i.ibb.co/WpB1gcLw/opt.webp"
+    "logo": "https://bcutrank.com/assets/ibb/ibb-WpB1gcLw-opt.webp"
   });
 
   // 2) 최신 주차 랭킹을 ItemList로 (data.json 기준 자동 갱신)

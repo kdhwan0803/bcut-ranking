@@ -100,6 +100,24 @@ if (sample) {
   assert(cards.includes('href="https://bcutrank.com/works/' + sample + '.html"'), 'model card links to the work page');
   const other = state.published.find(id => pages[id] !== true);
   if (other) assert(cards.includes('href="https://bcutrank.com/?w=' + other + '" rel="nofollow"'), 'other cards keep the catalogue link');
+  // Browse-pilot cards follow the same rule and keep their work id for the filter controls.
+  const pilotCards = api.cards(state, false, true);
+  assert(pilotCards.includes('href="https://bcutrank.com/works/' + sample + '.html" data-work-id="' + sample + '"'), 'browse pilot card links to the work page');
+  if (other) assert(pilotCards.includes('href="https://bcutrank.com/?w=' + other + '" rel="nofollow" data-work-id="' + other + '"'), 'other browse pilot cards keep the catalogue link');
+  assert.equal(state.latestUrl, api.workLink(state.latestId, pages), 'latest button follows the same rule');
 }
-console.log(JSON.stringify({ result: 'PASS', date, workPages: checked, withApprovedPhotos: withPhotos, coverOnly, pairedEditions: paired,
-  scenarios: ['page list rule', 'release date', 'one page per listed work', 'stable generation', 'canonical/title/description', 'purchase destination', 'public cover share image', 'approved photos exist', 'local images and links', 'schema', 'no internal figures', 'confirmed price or none', 'model card links'] }));
+// Each work page is linked from the generated page of its model, so crawlers reach it without the sitemap.
+const linkedWorks = new Set();
+for (const folder of ['models', 'creators', 'pairs']) {
+  const folderPath = path.join(root, folder);
+  if (!fs.existsSync(folderPath)) continue;
+  for (const file of fs.readdirSync(folderPath).filter(name => name.endsWith('.html'))) {
+    for (const link of fs.readFileSync(path.join(folderPath, file), 'utf8').matchAll(/<a [^>]*href="https:\/\/bcutrank\.com\/works\/(\d+)\.html"/g)) linkedWorks.add(link[1]);
+  }
+}
+const modelSlugs = JSON.parse(fs.readFileSync(path.join(root, 'models', 'models.html'), 'utf8').match(/<script id="model-directory-config" type="application\/json">([\s\S]*?)<\/script>/)[1]).slugs;
+const hasModelPage = id => api.models(data.works[id].models).filter(Boolean).some(name => modelSlugs[name] && fs.existsSync(path.join(root, 'models', modelSlugs[name] + '.html')));
+assert.deepEqual(ids.filter(id => hasModelPage(id) && !linkedWorks.has(id)), [], 'work pages without a link from their model page');
+const linkedCount = ids.filter(id => linkedWorks.has(id)).length;
+console.log(JSON.stringify({ result: 'PASS', date, workPages: checked, withApprovedPhotos: withPhotos, coverOnly, pairedEditions: paired, linkedFromListPages: linkedCount,
+  scenarios: ['page list rule', 'release date', 'one page per listed work', 'stable generation', 'canonical/title/description', 'purchase destination', 'public cover share image', 'approved photos exist', 'local images and links', 'schema', 'no internal figures', 'confirmed price or none', 'model card links', 'inbound links from model/creator/pair pages'] }));

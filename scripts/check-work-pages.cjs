@@ -100,7 +100,6 @@ if (sample) {
   assert(cards.includes('href="https://bcutrank.com/works/' + sample + '.html"'), 'model card links to the work page');
   const other = state.published.find(id => pages[id] !== true);
   if (other) assert(cards.includes('href="https://bcutrank.com/?w=' + other + '" rel="nofollow"'), 'other cards keep the catalogue link');
-  assert(!api.cards(state, false, true).includes('/works/'), 'browse pilot cards unchanged');
 }
 console.log(JSON.stringify({ result: 'PASS', date, workPages: checked, withApprovedPhotos: withPhotos, coverOnly, pairedEditions: paired,
   scenarios: ['page list rule', 'release date', 'one page per listed work', 'stable generation', 'canonical/title/description', 'purchase destination', 'public cover share image', 'approved photos exist', 'local images and links', 'schema', 'no internal figures', 'confirmed price or none', 'model card links'] }));

@@ -45,6 +45,8 @@ function creatorState(creator, modelSlugs) {
     .sort((a, b) => works[a].pub.localeCompare(works[b].pub) || Number(a) - Number(b));
   const latestId = published[0] || '';
   const latest = works[latestId];
+  // Works with their own page (works/{id}.html): cards, the latest button and the schema link there.
+  const pages = api.workPages(data, date);
   // Participating models across this creator's published works, most-works first.
   const counts = {};
   published.forEach(id => api.models(works[id].models).forEach(m => { if (m) counts[m] = (counts[m] || 0) + 1; }));
@@ -59,9 +61,9 @@ function creatorState(creator, modelSlugs) {
     { question: creator + ' 작가의 화보는 어디에서 볼 수 있나요?', answer: '맥심 B컷에서 감상할 수 있습니다. 작품별 구매 방식과 현재 구독 열람 여부는 B컷에서 확인하세요. 성인 작품은 판매 사이트의 로그인·성인인증 후 이용할 수 있습니다.' }
   ];
   return {
-    model: creator, creator: creator, date: date, works: works, published: published, upcoming: upcoming,
+    model: creator, creator: creator, date: date, works: works, workPages: pages, published: published, upcoming: upcoming,
     count: published.length, title: title, description: description, latestId: latestId, latestText: latestText,
-    latestUrl: latestId ? BASE + '/?w=' + encodeURIComponent(latestId) : BASE + '/?photo=' + encodeURIComponent(creator),
+    latestUrl: latestId ? api.workLink(latestId, pages) : BASE + '/?photo=' + encodeURIComponent(creator),
     image: latest ? api.image(latest.img, true) : '', faq: faq, models: models, modelSlugs: modelSlugs
   };
 }

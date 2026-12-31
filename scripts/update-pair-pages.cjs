@@ -68,6 +68,8 @@ function pairState(pair) {
   const latest = works[latestId];
   const name = pair.creator + ' ' + pair.model;
   const count = pair.published.length;
+  // Works with their own page (works/{id}.html): cards, the latest button and the schema link there.
+  const pages = api.workPages(data, date);
   const title = name + ' 화보 ' + count + '편 | 맥심 B컷';
   const latestText = '최신작은 ‘' + api.clean(latest.title) + '’(' + latest.pub + ' 공개)입니다.';
   const description = pair.creator + ' × ' + pair.model + ' 화보 ' + count + '편을 한곳에 모았습니다. ' + latestText + ' 맥심 B컷에서 인기 화보와 신작을 확인하세요.';
@@ -77,8 +79,8 @@ function pairState(pair) {
     { question: name + ' 화보는 어디에서 볼 수 있나요?', answer: '맥심 B컷에서 감상할 수 있습니다. 작품별 구매 방식과 현재 구독 열람 여부는 B컷에서 확인하세요. 성인 작품은 판매 사이트의 로그인·성인인증 후 이용할 수 있습니다.' }
   ];
   return {
-    pair, model: name, date, works, published: pair.published, upcoming: pair.upcoming, count, title, description,
-    latestId, latestText, latestUrl: BASE + '/?w=' + encodeURIComponent(latestId), image: api.image(latest.img, true), faq
+    pair, model: name, date, works, workPages: pages, published: pair.published, upcoming: pair.upcoming, count, title, description,
+    latestId, latestText, latestUrl: api.workLink(latestId, pages), image: api.image(latest.img, true), faq
   };
 }
 

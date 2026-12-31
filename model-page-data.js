@@ -91,6 +91,7 @@
     published.sort(function (a, b) { return works[b].pub.localeCompare(works[a].pub) || Number(b) - Number(a); });
     upcoming.sort(function (a, b) { return works[a].pub.localeCompare(works[b].pub) || Number(a) - Number(b); });
     var latestId = published[0] || '', latest = works[latestId];
+    var pages = workPages(data, date);
     var title = model + ' 화보 ' + published.length + '편 | 맥심 B컷';
     var latestText = latest ? '최신작은 ‘' + clean(latest.title) + '’(' + latest.pub + ' 공개)입니다.' : '현재 공개된 화보가 없습니다.';
     var pilot = Object.prototype.hasOwnProperty.call(CONTEST_PILOT, model) ? CONTEST_PILOT[model] : null;
@@ -118,9 +119,9 @@
       { question: model + '의 최신 화보는 무엇인가요?', answer: latest ? '가장 최근 공개된 화보는 ‘' + clean(latest.title) + '’(' + latest.pub + ' 공개)입니다.' : latestText },
       { question: model + ' 화보는 어디에서 볼 수 있나요?', answer: '맥심 B컷에서 감상할 수 있습니다. 작품별 구매 방식과 현재 구독 열람 여부는 B컷에서 확인하세요. 성인 작품은 판매 사이트의 로그인·성인인증 후 이용할 수 있습니다.' }
     ];
-    return { model: model, date: date, works: works, workPages: workPages(data, date), published: published, upcoming: upcoming, count: published.length,
+    return { model: model, date: date, works: works, workPages: pages, published: published, upcoming: upcoming, count: published.length,
       title: title, description: description, latestId: latestId, latestText: latestText, contest: contest, contestWinner: pilot ? pilot.season : null,
-      latestUrl: latestId ? workLink(latestId) : BASE + '/?model=' + encodeURIComponent(model),
+      latestUrl: latestId ? workLink(latestId, pages) : BASE + '/?model=' + encodeURIComponent(model),
       image: latest ? image(latest.img, true) : '', faq: faq };
   }
   function cards(state, upcoming, identify) {
@@ -131,8 +132,9 @@
       var video = work.vid === true || String(work.vid) === '1';
       var badge = (upcoming ? '<span class="bd up">🗓 예정</span>' : '') + (adult ? '<span class="bd b19">19</span>' : '') + (video ? '<span class="bd vid">▶ 영상</span>' : '');
       var tag = upcoming ? 'div' : 'a';
-      // Browse-pilot cards (identify) keep the catalogue dialog link so their measured flow is unchanged.
-      var page = !upcoming && !identify && state.workPages && state.workPages[id] === true;
+      // Every card, browse-pilot (identify) cards included, links to the work page when one exists,
+      // so search engines reach works/{id}.html from model, creator and pair pages.
+      var page = !upcoming && state.workPages && state.workPages[id] === true;
       var attrs = upcoming ? '' : ' href="' + escape(workLink(id, page ? state.workPages : null)) + '"' + (page ? '' : ' rel="nofollow"');
       if (identify && !upcoming) attrs += ' data-work-id="' + escape(id) + '"';
       return '<' + tag + ' class="card' + (upcoming ? ' up' : '') + (adult ? ' b19' : '') + '"' + attrs + '><div class="thumb"><img loading="lazy" src="' + escape(image(work.img)) + '" alt="' + escape(name) + '"><div class="badges">' + badge + '</div></div><div class="meta"><div class="mt">' + escape(name) + '</div><div class="mp">' + escape(work.pub) + (upcoming ? ' 공개 예정' : '') + '</div></div></' + tag + '>';
@@ -145,7 +147,7 @@
       (state.contest ? '<h2 id="contest-season" style="font-size:1.15em;margin-top:1em">우승 시즌 화보 모아보기</h2>' +
         '<p>시즌 ' + state.contest.season + ' 출연 화보 ' + state.contest.entries.length + '편을 라운드 순서대로 모았어요.</p>' +
         '<div class="grid contest-season-grid" style="margin:0.8em 0 1em">' + state.contest.entries.map(function (entry) {
-          return '<a class="card" href="' + escape(workLink(entry.id)) + '">' +
+          return '<a class="card" href="' + escape(workLink(entry.id, state.workPages)) + '">' +
             '<div class="thumb">' + (entry.cover ? '<img src="' + escape(entry.cover) + '"' + (entry.backupCover ? ' data-contest-cover-backup="' + escape(entry.backupCover) + '"' : '') + ' alt="" loading="lazy" decoding="async" style="object-fit:contain">' : '') + '</div>' +
             '<div class="meta"><div class="mp">' + escape(entry.round) + '</div><div class="mt">' + escape(entry.title) + '</div></div></a>';
         }).join('') + '</div>' : '') +

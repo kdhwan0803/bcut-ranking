@@ -81,7 +81,8 @@
     document.addEventListener('click', function (event) {
       var link = event.target.closest && event.target.closest('a[href]'); if (!link) return;
       var url; try { url = new URL(link.href); } catch (e) { return; }
-      var idMatch = url.pathname.match(/^\/work\/(\d+)/), id = idMatch ? idMatch[1] : url.searchParams.get('w') || '';
+      // Sale site /work/{id}, static work page /works/{id}.html, or the catalogue dialog ?w={id}.
+      var idMatch = url.pathname.match(/^\/work\/(\d+)/) || url.pathname.match(/^\/works\/(\d+)\.html$/), id = idMatch ? idMatch[1] : url.searchParams.get('w') || '';
       var origin = link.dataset.pilotPosition || (link.closest('.mtop') ? 'popular_top3' : link.closest('.mcta') ? 'sticky_model' : link.closest('.endcta') ? 'bottom_latest' : link.closest('header') ? 'header_latest' : link.closest('#grid') ? 'work_list' : 'other_link');
       if (url.hostname === 'bcut.maximkorea.net') {
         var values = params(id, origin); values.link_url = url.href;

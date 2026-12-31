@@ -48,6 +48,12 @@
   }
   function workURL(href, slug, filter, sort, preview) {
     var url = new URL(href);
+    // Work pages (works/{id}.html) are static: only the inspection flags travel with the link.
+    if (url.hostname === 'bcutrank.com' && /^\/works\/\d+\.html$/.test(url.pathname) && slugs.indexOf(slug) >= 0) {
+      var flagged = false;
+      ['admin', 'preview', 'measure'].forEach(function (key) { if (preview.get(key) === '1') { url.searchParams.set(key, '1'); flagged = true; } });
+      return flagged ? url.href : href;
+    }
     if (url.hostname !== 'bcutrank.com' || !/^\d+$/.test(url.searchParams.get('w') || '') || slugs.indexOf(slug) < 0) return href;
     url.searchParams.set('mb_model', slug); url.searchParams.set('mb_format', filter); url.searchParams.set('mb_sort', sort);
     ['admin', 'preview', 'measure'].forEach(function (key) { if (preview.get(key) === '1') url.searchParams.set(key, '1'); });
